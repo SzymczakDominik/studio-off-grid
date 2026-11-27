@@ -554,3 +554,97 @@ html,body{overflow-x:clip}
 .opt.custom::after{content:"✎ edytuj";position:absolute;right:12px;bottom:10px;font-size:12px;font-weight:800;color:var(--teal-d)}
 .custom-block.flash{animation:flashbox 1.5s}
 @keyframes flashbox{0%,60%{box-shadow:0 0 0 4px rgba(38,215,229,.7)}100%{box-shadow:0 0 0 0 rgba(38,215,229,0)}}
+
+/* ===== Wersja mobilna v2 ===== */
+html,body{overflow-x:hidden;max-width:100%}
+@media (max-width:640px){
+  body{font-size:15.5px}
+  .wrap{padding-left:14px;padding-right:14px}
+  .nav-in{gap:8px;min-height:56px}
+  .brand .wordmark{font-size:17px;white-space:nowrap}
+  .nav-act{gap:4px;margin-left:auto}
+  .nav-act .btn{padding:0;min-width:42px;height:42px;display:inline-grid;place-items:center;font-size:18px;border-radius:12px}
+  .nav-act .btn .lbl{display:none}
+  #print{min-width:42px}
+  #print .lbl{display:none}
+  #importProject{display:none}
+  /* scena bez przewijania w bok */
+  .scene-wrap{overflow:hidden}
+  #scene{min-width:0!important;width:100%;height:auto}
+  .scene-narr{position:static;max-width:none;font-size:15px;padding:12px 14px}
+  #pvVal,#houseVal{font-size:44px}
+  #hubVal{font-size:22px}
+  #batPct{font-size:30px}
+  #gridVal{font-size:32px}
+  #pvSub,#batSub,#gridZone{font-size:20px}
+  #scene text[letter-spacing]{font-size:22px}
+  #hubNode text[letter-spacing]{font-size:19px;letter-spacing:0}
+  .dbar span,.dbar b{font-size:12px;overflow:hidden;white-space:nowrap}
+  /* przyciski i pola łatwe do trafienia */
+  .btn,.opt,.dtabs button,.stepper li a,select,input{min-height:44px}
+  .sim-toolbar .btn,.speed button{min-height:44px;min-width:44px}
+  /* karty */
+  .card,.panel-card{border-radius:16px}
+  .sim-grid{gap:12px}
+  .tl-card{padding:12px}
+  #timeline{min-height:210px}
+  /* mapa opłacalności */
+  .heat-wrap{grid-template-columns:20px 58px 1fr;gap:4px}
+  .hcell{min-height:40px;font-size:10px;padding:0}
+  .heat-y div{font-size:11px}
+  .heat-x,.axis-x{padding-left:84px}
+  .heat-x div{font-size:10.5px}.heat-x small{display:none}
+  /* panel zaawansowany jako pełny ekran */
+  .drawer{width:100vw}
+  .drawer-head{padding:12px 14px}.drawer-body{padding:14px}
+  .dtabs{display:flex;overflow-x:auto;gap:6px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+  .dtabs button{flex:none;scroll-snap-align:start;white-space:nowrap;padding:8px 14px}
+  .drawer .fields{grid-template-columns:1fr 1fr}
+  /* panel oceny przy dolnej krawędzi */
+  .rail-card{padding:8px 12px;gap:10px;grid-template-columns:auto 1fr auto}
+  .rail-ring{width:46px;height:46px}.rail-ring b{font-size:16px}
+  .rail-kpis{gap:12px}.rail-kpi b{font-size:16px}.rail-kpi{font-size:11.5px}
+  .rail-top h3{font-size:14px}
+  .rail-card .btn{min-height:40px;padding:6px 10px;font-size:13px}
+  main{padding-bottom:110px}
+  /* modale */
+  .cloud-modal .box,.cloud-box{width:calc(100vw - 20px);max-height:92vh;overflow:auto}
+}
+@media (max-width:400px){
+  .brand .wordmark{font-size:15.5px}
+  .nav-act .btn{min-width:38px;height:40px}
+  .drawer .fields{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .rail-card{grid-template-columns:auto 1fr auto;grid-template-areas:"top kpis btn" "compat compat compat";row-gap:6px;align-items:center;padding:8px 12px 10px}
+  .rail-top{grid-area:top}.rail-top>div:last-child{display:none}
+  .rail-kpis{grid-area:kpis;display:flex;gap:16px}.rail-kpi:nth-child(2){display:none}
+  .rail-compat{grid-area:compat;padding:5px 10px;font-size:12.5px;min-height:0}
+  .rail-compat .rc-sub{display:none}
+  .rail-card>.btn{grid-area:btn;justify-self:end!important;min-height:38px}
+  .rail-sets{display:none}
+  main{padding-bottom:96px}
+}
+@media (max-width:640px){
+  .map-rec{grid-template-columns:1fr;padding:14px;gap:10px}.map-rec .btn{width:100%}
+  .rail-kpi span{white-space:nowrap;font-size:11px}
+  .rail-kpis{gap:12px}
+  .hcell{letter-spacing:-.03em;overflow:hidden}
+}
+.step,.col-main{grid-template-columns:minmax(0,1fr)}
+.step>*{min-width:0}
+@media (max-width:1100px){.s2-grid,.fin-grid,.two,.layout-row{grid-template-columns:minmax(0,1fr)}.s2-left,.s2-right,.s2-grid>*,.fin-grid>*{min-width:0}}
+@media (max-width:640px){.card{min-width:0}.optgrid{grid-template-columns:minmax(0,1fr)}.opt{min-width:0}.specs{flex-wrap:wrap}}
+@media (max-width:640px){
+  .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+  #scenarios{font-size:13px}#scenarios th,#scenarios td{padding:7px 8px}
+}
+@media (max-width:640px){#tariffCompare,#costTable table,.card table{display:block;overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}}
+@media (max-width:640px){
+  .stepper-wrap{top:56px}
+  .stepper{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:6px 0 4px;overflow:hidden}
+  .stepper li{min-width:0}
+  .stepper li a{padding:2px;gap:2px;min-height:0}
+  .stepper li i{width:26px;height:26px;font-size:13px}
+  .stepper li span{font-size:11.5px;overflow:hidden;text-overflow:ellipsis;max-width:100%;white-space:nowrap}
+}

@@ -199,7 +199,7 @@ function renderMap(soft) {
   const curN = c.panels, curB = c.batCount;
   el.innerHTML = [...bs].reverse().map(b => `<div class="hrow" style="grid-template-columns:repeat(${ncol},1fr)">${ns.map(n => {
     const cell = cells.find(x => x.n === n && x.b === b), bad = cell.errs > 0, isBest = map.best && map.best.n === n && map.best.b === b, isCur = n === curN && b === curB && bat.id === c.batId;
-    const txt = bad ? '✖' : off ? f((cell.r.house ? 1 - cell.r.unmet / cell.r.house : 1) * 100) + '%' : (cell.fin.valid ? (cell.fin.npv >= 0 ? '+' : '−') + dec(Math.abs(cell.fin.npv) / 1000) + 'k' : '—');
+    const txt = bad ? '✖' : off ? f((cell.r.house ? 1 - cell.r.unmet / cell.r.house : 1) * 100) + '%' : (cell.fin.valid ? (cell.fin.npv >= 0 ? '+' : '−') + (innerWidth <= 520 ? f(Math.abs(cell.fin.npv) / 1000) : dec(Math.abs(cell.fin.npv) / 1000)) + 'k' : '—');
     const tip = `${n} × ${p.wp} Wp = ${dec(cell.kwp)} kWp · magazyn ${dec(cell.kwh)} kWh\nNakład ${money(cell.capex)}\n${bad ? 'Niezgodny: ' + cell.errs + ' błąd(y) zgodności' : off ? 'Pokrycie ' + f((1 - cell.r.unmet / Math.max(1, cell.r.house)) * 100) + '%' : 'NPV ' + money(cell.fin.npv) + ' · zwrot ' + (cell.fin.payback === null ? 'poza horyzontem' : dec(cell.fin.payback) + ' lat') + '\nOszczędność ' + money(cell.r.base - cell.r.cost) + '/rok'}`;
     return `<button type="button" class="hcell ${bad ? 'bad' : ''} ${isBest ? 'best' : ''} ${isCur ? 'cur' : ''}" style="background:${bad ? '' : cellColor(cell, off, ext)}" data-n="${n}" data-b="${b}" title="${esc(tip)}" ${bad ? '' : ''}>${txt}</button>`;
   }).join('')}</div>`).join('');
