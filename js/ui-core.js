@@ -56,6 +56,8 @@ function cleanConfig(o) {
   for (const k of INTEGERS) v[k] = Math.round(v[k]);
   if (o.mode === 'off' || o.mode === 'hybrid') v.mode = o.mode;
   v.gridCharge = !!o.gridCharge; v.autoCost = o.autoCost === undefined ? true : !!o.autoCost;
+  v.costRef = o.costRef && Number.isFinite(+o.costRef.panels) && Number.isFinite(+o.costRef.bat) ? { panels: Math.max(0, +o.costRef.panels), bat: Math.max(0, +o.costRef.bat) } : null;
+  if (!v.autoCost && !v.costRef) v.costRef = { panels: Math.max(0, Math.round(+o.panels) || 0), bat: Math.max(0, Math.round(+o.batCount) || 0) };
   if (catalog.panels.some(x => x.id === o.panelId)) v.panelId = o.panelId;
   if (catalog.inverters.some(x => x.id === o.invId)) v.invId = o.invId;
   if (catalog.batteries.some(x => x.id === o.batId)) v.batId = o.batId;
@@ -143,6 +145,7 @@ function renderAdvanced() {
   renderDevices(); renderCustom(); tariffVisibility(); syncFields();
 }
 function syncFields() {
+  const mr = $('moneyRef'); if (mr) mr.textContent = c.autoCost ? '' : (c.costRef ? `Ręczne ceny dotyczą zestawu: ${c.costRef.panels} paneli i ${c.costRef.bat} modułów magazynu. Zmiana ich liczby przelicza koszty proporcjonalnie.` : 'Ręczne ceny są stałe — nie zależą od liczby paneli i modułów.');
   document.querySelectorAll('[data-key]').forEach(el => {
     if (el === document.activeElement) return;
     const k = el.dataset.key;

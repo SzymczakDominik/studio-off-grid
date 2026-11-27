@@ -103,14 +103,6 @@ function gridAxes(c) {
 function evalCell(c, s, loads, n, b) {
   const cc = { ...c, panels: n, batCount: b, series: 0 };
   const e = effective(cc);
-  if (!c.autoCost) {
-    /* ręczne ceny dotyczą bieżącego zestawu — w mapie skalujemy je proporcjonalnie do liczby paneli i modułów magazynu */
-    const a0 = effective({ ...c, autoCost: true }), a1 = effective({ ...cc, autoCost: true });
-    const sc = (man, x0, x1) => (x0 > 0 ? man * x1 / x0 : x1);
-    e.pvCost = sc(c.pvCost, a0.pvCost, a1.pvCost); e.batCost = sc(c.batCost, a0.batCost, a1.batCost); e.otherCost = sc(c.otherCost, a0.otherCost, a1.otherCost);
-    e.replaceCost = a0.batCost > 0 ? c.replaceCost * a1.batCost / a0.batCost : a1.replaceCost;
-    if (!e.batCost) e.replaceYear = 0; else if (!e.replaceYear) e.replaceYear = a1.replaceYear || c.replaceYear;
-  }
   const comp = checkCompat(cc, { sumAllKw: 0 });
   const r = solve(e, s, loads, { record: false });
   const fin = finance(e, r);

@@ -120,6 +120,17 @@ function dcLimitKw(c, inv, p, arr) {
   return Math.min(inv.maxPvKw || Infinity, sum);
 }
 
+/* Ceny orientacyjne z katalogu dla danego zestawu */
+function autoCosts(c, p, inv, bat, pk, u) {
+  const n = pk.n && u.ok ? pk.n : 0, ins = catalog.install, off = c.mode === 'off', r = {};
+  r.pvCost = c.panels * p.price + inv.price;
+  r.batCost = n * bat.price;
+  r.otherCost = ins.base + ins.perPanel * c.panels + ins.perBatModule * n + (off ? ins.offgridExtra : 0);
+  r.replaceCost = Math.round(r.batCost * 0.5 / 100) * 100;
+  if (!r.batCost) r.replaceYear = 0;
+  return r;
+}
+
 /* Wybór z katalogu → parametry silnika */
 function effective(c) {
   const p = getPanel(c), inv = getInv(c), bat = getBat(c), e = { ...c };
@@ -135,13 +146,15 @@ function effective(c) {
     e.capacity = pk.kwh; e.charge = Math.min(pk.chargeKw, inv.batChargeKw); e.discharge = Math.min(pk.dischargeKw, inv.batDischargeKw);
     e.etaC = bat.etaC; e.etaD = bat.etaD;
   } else { e.capacity = 0; e.charge = 0; e.discharge = 0; }
-  if (c.autoCost) {
-    const n = pk.n && u.ok ? pk.n : 0, ins = catalog.install;
-    e.pvCost = c.panels * p.price + inv.price;
-    e.batCost = n * bat.price;
-    e.otherCost = ins.base + ins.perPanel * c.panels + ins.perBatModule * n + (off ? ins.offgridExtra : 0);
-    e.replaceCost = Math.round(e.batCost * 0.5 / 100) * 100;
-    if (!e.batCost) e.replaceYear = 0;
+  const ac = autoCosts(c, p, inv, bat, pk, u);
+  if (c.autoCost) Object.assign(e, ac);
+  else if (c.costRef && c.costRef.panels >= 0 && c.costRef.bat >= 0) {
+    /* ręczne ceny dotyczą zestawu z chwili wpisania (costRef) — skalujemy je proporcjonalnie do liczby paneli i modułów */
+    const rc = { ...c, panels: c.costRef.panels, batCount: c.costRef.bat, series: 0 }, ru = batteryUsable(rc), a0 = autoCosts(rc, p, inv, bat, ru.pk, ru);
+    const sc = (man, x0, x1) => (x0 > 0 ? man * x1 / x0 : x1);
+    e.pvCost = sc(c.pvCost, a0.pvCost, ac.pvCost); e.batCost = sc(c.batCost, a0.batCost, ac.batCost); e.otherCost = sc(c.otherCost, a0.otherCost, ac.otherCost);
+    e.replaceCost = a0.batCost > 0 ? c.replaceCost * ac.batCost / a0.batCost : ac.replaceCost;
+    if (!e.batCost) e.replaceYear = 0; else if (!e.replaceYear) e.replaceYear = defaults.replaceYear;
   }
   e._series = series; e._arr = arr;
   return e;

@@ -6,11 +6,13 @@ function handleNumberInput(el) {
   if (el.type === 'checkbox') {
     if (k === 'autoCost' && !el.checked && last) { for (const f2 of ['pvCost', 'batCost', 'otherCost', 'replaceCost']) c[f2] = Math.round(last.e[f2]); if (c.replaceYear === 0 && last.e.replaceYear) c.replaceYear = last.e.replaceYear; }
     c[k] = el.checked;
+    if (k === 'autoCost' && !el.checked) c.costRef = { panels: c.panels, bat: c.batCount };
   }
   else if (el.type === 'number') {
     if (el.value === '' || !Number.isFinite(el.valueAsNumber)) return true;
     let v = clamp(el.valueAsNumber, +el.min, +el.max); if (el.step === '1') v = Math.round(v); c[k] = v;
   } else c[k] = el.value;
+  if (['pvCost', 'batCost', 'otherCost', 'replaceCost'].includes(k)) c.costRef = { panels: c.panels, bat: c.batCount };
   if (k === 'tariff') tariffVisibility();
   schedule(); return true;
 }

@@ -99,10 +99,12 @@ check('Komórka mapy: skończone NPV', Number.isFinite(cell.fin.npv) && cell.err
 check('Komórka z niezgodnym układem zgłasza błędy', evalCell(base({ invId: 'h3' }), s, loads, 30, 1).errs > 0);
 let best = pickBest([cell, { ...cell, n: 4, fin: { ...cell.fin, npv: cell.fin.npv - 1000 } }], false);
 check('pickBest wybiera wyższe NPV', best.n === 12);
-const man = base({ autoCost: false, pvCost: 15000, batCost: 12000, otherCost: 4000, replaceCost: 6000, batCount: 2 });
+const man = base({ autoCost: false, pvCost: 15000, batCost: 12000, otherCost: 4000, replaceCost: 6000, batCount: 2, costRef: { panels: 12, bat: 2 } });
 const m1 = evalCell(man, s, loads, 12, 1), m4 = evalCell(man, s, loads, 12, 4);
 check('Ręczne ceny: nakład rośnie z liczbą modułów magazynu', m4.capex > m1.capex + 1000);
-check('Ręczne ceny: bieżący zestaw zachowuje wpisany nakład', Math.abs(evalCell(man, s, loads, man.panels, 2).capex - (15000 + 12000 + 4000 - (man.grant || 0))) < 1);
+const eM = effective({ ...man, batCount: 4 });
+check('Ręczne ceny: effective() skaluje koszt magazynu ×2 przy 4 modułach zamiast 2', Math.abs(eM.batCost - 24000) < 1);
+check('Ręczne ceny: bieżący zestaw zachowuje wpisany nakład', Math.abs(evalCell(man, s, loads, 12, 2).capex - (15000 + 12000 + 4000 - (man.grant || 0))) < 1);
 test;
 `);
 for (const [n, p] of results) { console.log((p ? 'PASS ' : 'FAIL ') + n); }
