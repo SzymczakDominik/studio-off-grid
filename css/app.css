@@ -475,3 +475,33 @@ html,body{overflow-x:clip}
 .wordmark b{color:#1aa9b8;font-weight:900}
 .brand .wordmark{font-size:27px}.rp-head .wordmark{font-size:24px}
 @media (max-width:640px){.brand .wordmark{font-size:19px}}
+
+/* ===== v0.3c: symulacja na jednym ekranie ===== */
+.sim-wrap{padding-top:22px;scroll-margin-top:170px}.sim-sec{margin-top:0;gap:12px;scroll-margin-top:170px}
+.sim-top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.sim-top h2{margin:0;font-size:clamp(24px,2.4vw,32px);letter-spacing:-.03em;line-height:1.1}
+.sim-top p{margin:4px 0 0;color:var(--muted);max-width:760px}
+.sim-card{padding:14px 16px 16px}
+.sim-toolbar{padding:0 0 12px}
+.sim-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(360px,1fr);gap:16px;align-items:start;position:relative}
+.sim-right{display:grid;gap:12px;min-width:0}
+.tl-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px 14px 10px}
+.tl-title{font-weight:800;font-size:15px;margin-bottom:2px}.tl-title small{display:block;font-weight:500;color:#9fc3c8;font-size:12px}
+.timeline-wrap{padding:4px 0 0}
+.tl-read{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin:6px 0 2px;padding:6px 10px;background:rgba(0,0,0,.25);border-radius:8px;min-height:30px}
+.tl-read b{color:#fff}
+.tl-legend{font-size:12px;gap:4px 14px}
+.daystats{grid-template-columns:repeat(3,1fr);gap:8px;padding:0}
+.daystats>div{padding:8px 11px}.daystats small{font-size:11.5px}.daystats b{font-size:18px}
+.daystats .dbal{grid-column:1/-1;grid-template-columns:1fr;gap:8px}
+.dbal>div{padding:8px 12px}
+.dbar{height:24px}
+@media (max-width:1180px){.sim-grid{grid-template-columns:1fr}.daystats{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:640px){.daystats{grid-template-columns:repeat(2,1fr)}}
+
+.sim-top h2 small{font-size:15px;font-weight:500;color:var(--muted);letter-spacing:0;margin-left:10px}
+.sim-wrap{padding-top:14px}.sim-sec{gap:10px}
+.stepper{padding:8px 0 8px}.stepper li a{padding:7px 14px}
+@media (max-width:640px){.sim-top h2 small{display:block;margin:2px 0 0}}
+.sim-right>.dbal{display:grid;grid-template-columns:1fr;gap:8px}.sim-left .daystats{margin-top:12px}
+.sim-left .daystats{grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}.sim-left .daystats>div{padding:7px 10px}.sim-left .daystats b{font-size:17px}

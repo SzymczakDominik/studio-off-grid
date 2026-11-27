@@ -297,27 +297,34 @@ const Sim = (() => {
   }
 
   /* ---------- Oś doby ---------- */
-  let tl = { x0: 44, x1: 980, y0: 12, y1: 118, n: 0 };
+  let tl = { W: 520, x0: 40, x1: 478, y0: 18, y1: 196, n: 0 };
   function buildTimeline() {
     const svg = $('timeline'); if (!svg || !rows.length) return;
     const n = rows.length; tl.n = n;
-    const max = Math.max(.5, ...rows.map(r => Math.max(r.pv, r.house, r.grid))) * 1.18, X = i => tl.x0 + (tl.x1 - tl.x0) * i / n, Y = v => tl.y1 - (tl.y1 - tl.y0) * v / max;
-    let out = '';
+    const hasBat = ctx && ctx.capacity > 0;
+    const max = Math.max(.5, ...rows.map(r => Math.max(r.pv, r.house, r.grid))) * 1.15, X = i => tl.x0 + (tl.x1 - tl.x0) * i / n, Y = v => tl.y1 - (tl.y1 - tl.y0) * v / max, cx = i => X(i) + (X(1) - X(0)) / 2;
+    const nf = v => v < 10 ? v.toFixed(1).replace('.', ',') : String(Math.round(v));
+    let out = `<text x="${tl.x0}" y="11" font-size="11.5" font-weight="700" fill="#cfe6e9">moc [kW]</text>` + (hasBat ? `<text x="${tl.W - 2}" y="11" text-anchor="end" font-size="11.5" font-weight="700" fill="#9be19b">magazyn</text>` : '');
     rows.forEach((r, i) => { if (r.z === 'cheap') out += `<rect x="${X(i)}" y="${tl.y0}" width="${X(i + 1) - X(i)}" height="${tl.y1 - tl.y0}" fill="rgba(38,215,229,.13)"/>`; });
-    for (let i = 0; i <= 4; i++) { const v = max * i / 4, y = Y(v); out += `<line x1="${tl.x0}" x2="${tl.x1}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,.08)"/><text x="${tl.x0 - 6}" y="${y + 4}" text-anchor="end" font-size="11" fill="#8db0b5">${v < 10 ? v.toFixed(1).replace('.', ',') : Math.round(v)}</text>`; }
-    const pts = k => rows.map((r, i) => `${(X(i) + (X(i + 1) - X(i)) / 2).toFixed(1)},${Y(r[k]).toFixed(1)}`);
-    const area = `${X(0) + (X(1) - X(0)) / 2},${tl.y1} ${pts('pv').join(' ')} ${X(n - 1) + (X(1) - X(0)) / 2},${tl.y1}`;
-    out += `<polygon points="${area}" fill="rgba(38,215,229,.3)"/><polyline points="${pts('pv').join(' ')}" fill="none" stroke="#26d7e5" stroke-width="2.6" stroke-linejoin="round"/>`;
+    for (let i = 0; i <= 4; i++) { const v = max * i / 4, y = Y(v); out += `<line x1="${tl.x0}" x2="${tl.x1}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,.1)"/><text x="${tl.x0 - 6}" y="${y + 4}" text-anchor="end" font-size="12" fill="#cfe6e9">${nf(v)}</text>`; }
+    if (hasBat) for (const pct of [0, 50, 100]) { const y = tl.y1 - (tl.y1 - tl.y0) * pct / 100; out += `<text x="${tl.x1 + 6}" y="${y + 4}" font-size="12" fill="#9be19b">${pct}%</text>`; }
+    for (let i = 0; i <= n; i += 3) out += `<line x1="${X(i)}" x2="${X(i)}" y1="${tl.y0}" y2="${tl.y1 + 4}" stroke="rgba(255,255,255,.07)"/>`;
+    const pts = k => rows.map((r, i) => `${cx(i).toFixed(1)},${Y(r[k]).toFixed(1)}`);
+    out += `<polygon points="${cx(0)},${tl.y1} ${pts('pv').join(' ')} ${cx(n - 1)},${tl.y1}" fill="rgba(38,215,229,.3)"/><polyline points="${pts('pv').join(' ')}" fill="none" stroke="#26d7e5" stroke-width="2.6" stroke-linejoin="round"/>`;
     out += `<polyline points="${pts('grid').join(' ')}" fill="none" stroke="#f0a63b" stroke-width="2.2" stroke-linejoin="round"/>`;
     out += `<polyline points="${pts('house').join(' ')}" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/>`;
-    if (ctx && ctx.capacity > 0) out += `<polyline points="${rows.map((r, i) => `${(X(i) + (X(i + 1) - X(i)) / 2).toFixed(1)},${(tl.y1 - (tl.y1 - tl.y0) * clamp(r.socPct, 0, 100) / 100).toFixed(1)}`).join(' ')}" fill="none" stroke="#7ad07a" stroke-width="2.2" stroke-dasharray="6 4"/>`;
-    rows.forEach((r, i) => { if (r.unmet > .02) out += `<rect x="${X(i)}" y="${tl.y0}" width="${X(i + 1) - X(i)}" height="${tl.y1 - tl.y0}" fill="rgba(224,88,74,.28)"/>`; });
-    const step = n > 24 ? 3 : 3;
-    for (let i = 0; i < n; i += step) out += `<text x="${X(i) + 2}" y="136" font-size="11.5" fill="#8db0b5">${String(rows[i].h).padStart(2, '0')}</text>`;
+    if (hasBat) out += `<polyline points="${rows.map((r, i) => `${cx(i).toFixed(1)},${(tl.y1 - (tl.y1 - tl.y0) * clamp(r.socPct, 0, 100) / 100).toFixed(1)}`).join(' ')}" fill="none" stroke="#7ad07a" stroke-width="2.2" stroke-dasharray="6 4"/>`;
+    rows.forEach((r, i) => { if (r.unmet > .02) out += `<rect x="${X(i)}" y="${tl.y0}" width="${X(i + 1) - X(i)}" height="${tl.y1 - tl.y0}" fill="rgba(224,88,74,.3)"/>`; });
+    for (let i = 0; i < n; i += 3) out += `<text x="${X(i)}" y="${tl.y1 + 20}" text-anchor="middle" font-size="12" fill="#cfe6e9">${String(rows[i].h).padStart(2, '0')}:00</text>`;
     out += `<g id="head"><line id="headL" x1="0" x2="0" y1="${tl.y0 - 4}" y2="${tl.y1 + 4}" stroke="#fff" stroke-width="2"/><circle id="headC" cx="0" cy="${tl.y0 - 4}" r="6" fill="#26d7e5" stroke="#fff" stroke-width="2"/></g>`;
     svg.innerHTML = out; refs.headL = svg.querySelector('#headL'); refs.headC = svg.querySelector('#headC');
   }
-  function moveHead(v) { if (!refs.headL) return; const x = tl.x0 + (tl.x1 - tl.x0) * P / tl.n; refs.headL.setAttribute('x1', x); refs.headL.setAttribute('x2', x); refs.headC.setAttribute('cx', x); const s = $('scrub'); if (s && !dragging) s.value = (P / tl.n * 24).toFixed(2); }
+  function moveHead(v) {
+    if (!refs.headL) return; const x = tl.x0 + (tl.x1 - tl.x0) * P / tl.n; refs.headL.setAttribute('x1', x); refs.headL.setAttribute('x2', x); refs.headC.setAttribute('cx', x);
+    const s = $('scrub'); if (s && !dragging) s.value = (P / tl.n * 24).toFixed(2);
+    const r = rows[Math.min(rows.length - 1, Math.floor(P))], el = $('tlRead');
+    if (r && el) { const k = x2 => (Math.round(x2 * 10) / 10).toLocaleString('pl-PL'); const t = `<b>${String(r.h).padStart(2, '0')}:00</b><span style="color:#26d7e5">panele ${k(r.pv)} kW</span><span>dom ${k(r.house)} kW</span><span style="color:#f0a63b">sieć ${k(r.grid)} kW</span>${ctx && ctx.capacity > 0 ? `<span style="color:#9be19b">magazyn ${Math.round(r.socPct)}%</span>` : ''}`; if (el.dataset.t !== t) { el.innerHTML = t; el.dataset.t = t; } }
+  }
 
   function updateStats() {
     const el = $('dayStats'); if (!el || !rows.length) return;
@@ -332,9 +339,10 @@ const Sim = (() => {
     const dir = sum('direct'), dis = sum('discharge'), gH = Math.max(0, gT - sum('chargeGrid')), srcT = dir + dis + gH + unmet;
     const chg = sum('chargePV'), pvTot = dir + chg + spill;
     const seg = (items2, tot) => tot > 0.01 ? items2.map(([n, v, col]) => v > 0.005 ? `<span style="flex:${v};background:${col}" title="${n}: ${f(v)} kWh"><i>${v / tot > .13 ? n + ' ' + Math.round(v / tot * 100) + '%' : ''}</i></span>` : '').join('') : '';
-    const bars = `<div class="dbal"><div><small>Skąd energia dla domu</small><div class="dbar">${seg([['Panele', dir, '#26d7e5'], ['Magazyn', dis, '#7ad07a'], ['Sieć', gH, '#f0a63b'], ['Brak', unmet, '#e0584a']], srcT)}</div></div>
+    const bars = `<div><div><small>Skąd energia dla domu</small><div class="dbar">${seg([['Panele', dir, '#26d7e5'], ['Magazyn', dis, '#7ad07a'], ['Sieć', gH, '#f0a63b'], ['Brak', unmet, '#e0584a']], srcT)}</div></div>
       <div><small>Dokąd trafia produkcja paneli</small><div class="dbar">${seg([['Dom', dir, '#26d7e5'], ['Magazyn', chg, '#7ad07a'], ['Zmarnowane', spill, '#e0584a']], pvTot) || '<span style="flex:1;background:rgba(255,255,255,.1)"><i>brak produkcji</i></span>'}</div></div></div>`;
-    el.innerHTML = bars + items.map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('');
+    const bal = $('dayBal'); if (bal) bal.innerHTML = bars.replace(/^<div>/, '').replace(/<\/div>$/, '');
+    el.innerHTML = items.map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('');
   }
 
   /* ---------- Pętla animacji ---------- */
@@ -356,7 +364,7 @@ const Sim = (() => {
     scrub.addEventListener('input', () => { dragging = true; P = clamp(+scrub.value / 24 * rows.length, 0, rows.length - 0.001); drawFrame(); });
     scrub.addEventListener('change', () => { dragging = false; });
     const tlsvg = $('timeline');
-    const fromEvt = e => { const r = tlsvg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 1000; P = clamp((x - tl.x0) / (tl.x1 - tl.x0) * rows.length, 0, rows.length - 0.001); drawFrame(); };
+    const fromEvt = e => { const r = tlsvg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * tl.W; P = clamp((x - tl.x0) / (tl.x1 - tl.x0) * rows.length, 0, rows.length - 0.001); drawFrame(); };
     tlsvg.addEventListener('pointerdown', e => { dragging = true; tlsvg.setPointerCapture(e.pointerId); fromEvt(e); });
     tlsvg.addEventListener('pointermove', e => { if (dragging) fromEvt(e); });
     tlsvg.addEventListener('pointerup', () => { dragging = false; });

@@ -59,52 +59,60 @@
   </div>
 </div>
 
-<main class="wrap studio" id="studio">
-  <div class="col-main">
-
-    <!-- ===== SYMULATOR ===== -->
-    <section class="sim-sec" id="sim" aria-labelledby="simTitle">
-      <div class="sec-head dark">
-        <div>
-          <div class="kicker">Symulacja na żywo</div>
-          <h2 id="simTitle">Zobacz, jak energia płynie przez Twój dom</h2>
-          <p>Wybierz dzień i naciśnij ▶. Animacja pokazuje godzina po godzinie: słońce, panele, falownik, magazyn, dom i sieć — dla sprzętu, który skonfigurujesz poniżej.</p>
-        </div>
-        <div class="sim-badges"><span class="badge" id="simSource"></span><span class="badge" id="simMode"></span></div>
+<div class="wrap sim-wrap">
+<section class="sim-sec" id="sim" aria-labelledby="simTitle">
+  <div class="sim-top">
+    <div><h2 id="simTitle">Symulacja na żywo <small>wybierz dzień i naciśnij ▶</small></h2></div>
+    <div class="sim-badges"><span class="badge" id="simSource"></span><span class="badge" id="simMode"></span></div>
+  </div>
+  <div class="sim-card">
+    <div class="sim-toolbar">
+      <div class="seg" role="group" aria-label="Scenariusz dnia">
+        <button type="button" data-day="summer">☀ Lato</button>
+        <button type="button" data-day="winter">❄ Zima</button>
+        <button type="button" data-day="worst">⚠ Najtrudniejszy dzień</button>
       </div>
-      <div class="sim-card">
-        <div class="sim-toolbar">
-          <div class="seg" role="group" aria-label="Scenariusz dnia">
-            <button type="button" data-day="summer">☀ Lato</button>
-            <button type="button" data-day="winter">❄ Zima</button>
-            <button type="button" data-day="worst">⚠ Najtrudniejszy dzień</button>
-          </div>
-          <div class="daycontrol">
-            <button class="btn tiny" id="prevDay" aria-label="Poprzedni dzień" type="button">←</button>
-            <input type="date" id="day" aria-label="Dzień symulacji">
-            <button class="btn tiny" id="nextDay" aria-label="Następny dzień" type="button">→</button>
-          </div>
-          <div class="playctl">
-            <button class="btn play" id="play" type="button" aria-label="Odtwarzaj lub zatrzymaj"><span id="playIco">▶</span></button>
-            <div class="seg small" role="group" aria-label="Prędkość">
-              <button type="button" data-speed="1" class="on">1×</button>
-              <button type="button" data-speed="2">2×</button>
-              <button type="button" data-speed="4">4×</button>
-            </div>
-          </div>
+      <div class="daycontrol">
+        <button class="btn tiny" id="prevDay" aria-label="Poprzedni dzień" type="button">←</button>
+        <input type="date" id="day" aria-label="Dzień symulacji">
+        <button class="btn tiny" id="nextDay" aria-label="Następny dzień" type="button">→</button>
+      </div>
+      <div class="playctl">
+        <button class="btn play" id="play" type="button" aria-label="Odtwarzaj lub zatrzymaj"><span id="playIco">▶</span></button>
+        <div class="seg small" role="group" aria-label="Prędkość">
+          <button type="button" data-speed="1" class="on">1×</button>
+          <button type="button" data-speed="2">2×</button>
+          <button type="button" data-speed="4">4×</button>
         </div>
+      </div>
+    </div>
+    <div class="sim-grid">
+      <div class="sim-left">
         <div class="scene-wrap">
           <svg id="scene" viewBox="0 0 1000 585" role="img" aria-label="Animowany schemat przepływu energii: słońce, panele, falownik, magazyn, dom i sieć"></svg>
           <div class="scene-narr" id="narr" aria-live="off"></div>
         </div>
-        <div class="timeline-wrap">
-          <svg id="timeline" viewBox="0 0 1000 150" role="img" aria-label="Wykres doby: produkcja, zużycie, pobór z sieci i stan magazynu"></svg>
-          <input type="range" id="scrub" min="0" max="23.99" step="0.01" value="6" aria-label="Godzina doby">
-          <div class="tl-legend"><span><i style="background:#26d7e5"></i>Produkcja PV</span><span><i style="background:#fff"></i>Zużycie domu</span><span><i style="background:#f0a63b"></i>Pobór z sieci</span><span><i style="background:#7ad07a"></i>Stan magazynu (%)</span><span><i class="zone"></i>Strefa taniej taryfy</span></div>
-        </div>
         <div class="daystats" id="dayStats"></div>
       </div>
-    </section>
+      <div class="sim-right">
+        <div class="tl-card">
+          <div class="tl-title">Doba godzina po godzinie <small>kliknij wykres lub przeciągnij suwak</small></div>
+          <div class="timeline-wrap">
+            <svg id="timeline" viewBox="0 0 520 250" role="img" aria-label="Wykres doby: produkcja, zużycie, pobór z sieci i stan magazynu"></svg>
+            <input type="range" id="scrub" min="0" max="23.99" step="0.01" value="6" aria-label="Godzina doby">
+            <div class="tl-read" id="tlRead"></div>
+            <div class="tl-legend"><span><i style="background:#26d7e5"></i>Produkcja paneli</span><span><i style="background:#fff"></i>Zużycie domu</span><span><i style="background:#f0a63b"></i>Pobór z sieci</span><span><i style="background:#7ad07a"></i>Naładowanie magazynu</span><span><i class="zone"></i>Tania strefa</span></div>
+          </div>
+        </div>
+        <div class="dbal" id="dayBal"></div>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+<main class="wrap studio" id="studio">
+  <div class="col-main">
 
     <!-- ===== KROK 1 ===== -->
     <section class="step" id="s1" aria-labelledby="t1">
