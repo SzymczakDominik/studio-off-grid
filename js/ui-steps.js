@@ -212,7 +212,7 @@ function renderRail() {
   const col = vd.tone === 'bad' ? '#e0584a' : vd.tone === 'warn' ? '#e09a2b' : vd.tone === 'ok' ? '#7aa83a' : '#198f9c';
   const cl = { good: ['✔', 'Zestaw zgodny'], warn: ['!', comp.counts.warn + ' uwag(i)'], bad: ['✖', comp.counts.err + ' błędów zgodności'] }[comp.status];
   $('railCard').innerHTML = `<div class="rail-top"><div class="rail-ring">${ringSVG(vd.score / 100, col, '#e2eef0', 8, 78)}<b>${vd.score}</b></div><div><h3>Ocena zestawu</h3><small>${esc(vd.head)}</small></div></div>
-    <button type="button" class="rail-compat ${comp.status}" data-goto="s2"><span aria-hidden="true">${cl[0]}</span><span>${cl[1]}</span></button>
+    <button type="button" class="rail-compat ${comp.status}" data-goto="s2"><span aria-hidden="true">${cl[0]}</span><span>${cl[1]}<small class="rc-sub">${comp.counts.ok} poprawnych kontroli<br>${comp.counts.warn} uwag · ${comp.counts.err} błędów</small></span></button>
     <div class="rail-kpis">
       <div class="rail-kpi"><span>Oszczędność / rok</span><b>${fin.valid ? money(m.saving) : '—'}</b></div>
       <div class="rail-kpi"><span>Własna energia</span><b>${pct(m.selfSuff)}</b></div>
