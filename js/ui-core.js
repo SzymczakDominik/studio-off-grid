@@ -219,9 +219,9 @@ function exportCSV() {
   if (!last) return;
   const keys = ['t', 'd', 'h', 'z', 'house', 'demand', 'pv', 'potential', 'direct', 'chargePV', 'chargeGrid', 'discharge', 'grid', 'unmet', 'spill', 'soc', 'socPct', 'loss', 'cost', 'renewable'];
   const out = keys.join(';') + '\n' + last.r.rows.map(r => keys.map(k => k === 't' ? new Date(r.t).toISOString() : typeof r[k] === 'number' ? r[k].toFixed(5) : r[k]).join(';')).join('\n');
-  download('zakupowiec-bilans-' + c.year + '.csv', '\ufeff' + out, 'text/csv;charset=utf-8');
+  download('studio-off-grid-bilans-' + c.year + '.csv', '\ufeff' + out, 'text/csv;charset=utf-8');
 }
-function saveProject() { download('zakupowiec-projekt.json', JSON.stringify({ version: 2, config: c, source, weatherSignature, weather: source === 'weather' ? [...weatherMap] : null, pvgis: source === 'pvgis' ? [...pvMap] : null, pvMeta, load: loadMap ? [...loadMap] : null, loadYear }), 'application/json'); }
+function saveProject() { download('studio-off-grid-projekt.json', JSON.stringify({ version: 2, config: c, source, weatherSignature, weather: source === 'weather' ? [...weatherMap] : null, pvgis: source === 'pvgis' ? [...pvMap] : null, pvMeta, load: loadMap ? [...loadMap] : null, loadYear }), 'application/json'); }
 async function importProjectFile(file) {
   const obj = JSON.parse(await file.text());
   if (![1, 2].includes(obj.version) || !obj.config) throw Error('Nieobsługiwany format projektu');

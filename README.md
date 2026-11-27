@@ -1,4 +1,4 @@
-# Zakupowiec · Studio Off-grid v0.3
+# Studio Off-Grid v0.3
 
 Statyczna aplikacja (HTML + CSS + czysty JavaScript, bez kluczy i bez budowania). Pomaga dobrać instalację PV + falownik + magazyn tak, żeby (1) była technicznie zgodna i (2) dało się odczytać efektywność i oszczędność.
 

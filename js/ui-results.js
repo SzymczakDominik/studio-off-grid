@@ -35,7 +35,7 @@ function renderResults() {
   const pb = fin.valid ? fin.payback : null, ct = cities.find(x => x.id === c.city);
   const rbar = (v, mx, col) => `<span class="rb"><span style="width:${mx > 0 ? Math.max(2, v / mx * 100) : 0}%;background:${col}"></span></span>`;
   $('printSummary').innerHTML = `
-    <div class="rp-head"><div class="rp-brand"><img src="assets/logo-dark.svg" alt="Studio Off-Grid" class="rp-logo"><small>raport doboru instalacji</small></div><div class="rp-date">${new Date().toLocaleDateString('pl-PL')}<br>${esc(ct ? ct.name : '')}</div></div>
+    <div class="rp-head"><div class="rp-brand"><span class="wordmark">STUDIO <b>OFF-GRID</b></span><small>raport doboru instalacji</small></div><div class="rp-date">${new Date().toLocaleDateString('pl-PL')}<br>${esc(ct ? ct.name : '')}</div></div>
     <div class="rp-verdict ${vd.tone}"><div class="rp-score">${vd.score}<small>/100</small></div><div><h2>${esc(vd.head)}</h2><p>${esc(vd.text)}</p></div></div>
     <div class="rp-kpis">
       <div><small>Oszczędność rocznie</small><b>${fin.valid ? money(m.saving) : '—'}</b></div>

@@ -1,4 +1,4 @@
-/* Zakupowiec · Studio Off-grid v0.2 — kolorystyka: turkus #26d7e5, tło #eaf7f9, akcent #151515 */
+/* Studio Off-Grid — kolorystyka: turkus #26d7e5, tło #eaf7f9, akcent #151515 */
 :root{
   --cyan:#26d7e5; --cyan-2:#7ff0f8; --teal:#198f9c; --teal-d:#0d5963; --bg:#eaf7f9; --bg-2:#f4fbfc; --ink:#151515; --ink-2:#2b3a3d; --muted:#566b70; --line:#cfe3e6; --white:#fff;
   --deep:#0a1b1f; --deep-2:#10292e; --amber:#f0a63b; --green:#34b67a; --green-l:#7ad07a; --red:#e0584a; --warn-bg:#fff6e4; --ok-bg:#e5f7ee; --err-bg:#fdecea;
@@ -470,3 +470,8 @@ html,body{overflow-x:clip}
 .dtabs button{white-space:normal;text-align:center;padding:10px 8px;border:1.5px solid var(--line);background:#fff;line-height:1.2}
 .dtabs button.on{border-color:var(--ink)}
 @media (min-width:900px){.dtabs{grid-template-columns:repeat(6,1fr)}.dtabs button{padding:10px 4px;font-size:13px}}
+
+.wordmark{font-weight:900;font-size:26px;letter-spacing:.06em;color:var(--ink);line-height:1;white-space:nowrap;font-family:Montserrat,"Segoe UI Variable","Segoe UI",system-ui,sans-serif}
+.wordmark b{color:#1aa9b8;font-weight:900}
+.brand .wordmark{font-size:27px}.rp-head .wordmark{font-size:24px}
+@media (max-width:640px){.brand .wordmark{font-size:19px}}
