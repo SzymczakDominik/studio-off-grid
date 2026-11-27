@@ -548,3 +548,9 @@ html,body{overflow-x:clip}
 
 .rail-compat .rc-sub{display:block;font-weight:600;font-size:12px;opacity:.9;margin-top:1px}
 @media (max-width:820px){.rail-compat{display:flex;grid-column:1/-1;padding:5px 10px;font-size:12.5px}.rail-compat .rc-sub{display:inline;margin-left:6px}}
+
+.opt.custom{border-style:dashed;border-color:var(--teal);background:linear-gradient(180deg,#f2fcfd,#fff)}
+.opt.custom .note{color:var(--teal-d);font-weight:700}
+.opt.custom::after{content:"✎ edytuj";position:absolute;right:12px;bottom:10px;font-size:12px;font-weight:800;color:var(--teal-d)}
+.custom-block.flash{animation:flashbox 1.5s}
+@keyframes flashbox{0%,60%{box-shadow:0 0 0 4px rgba(38,215,229,.7)}100%{box-shadow:0 0 0 0 rgba(38,215,229,0)}}

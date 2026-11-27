@@ -30,11 +30,19 @@ const CUSTOM_SPECS = {
   bat: { key: 'customBat', get: getBat, nums: [['kwh', 'Pojemność modułu (kWh)'], ['vNom', 'Napięcie nominalne (V)'], ['vMin', 'Napięcie min (V)'], ['vMax', 'Napięcie max (V)'], ['chargeA', 'Maks. prąd ładowania (A)'], ['dischargeA', 'Maks. prąd rozładowania (A)'], ['etaC', 'Sprawność ładowania (%)'], ['etaD', 'Sprawność rozładowania (%)'], ['price', 'Cena (zł)']], sels: [['kind', 'Typ', [['LV', 'LV (równolegle)'], ['HV', 'HV (szeregowo)']]]] }
 };
 
+const _nz = v => (Math.round(v * 100) / 100).toLocaleString('pl-PL');
+function customName(t, o) {
+  if (t === 'panel') return `Własny panel ${_nz(o.wp)} Wp`;
+  if (t === 'inv') return `Własny falownik ${_nz(o.acKw)} kW · ${o.phases}-faz.${o.bat === 'none' ? '' : ' · bat. ' + o.bat}`;
+  return `Własny magazyn ${_nz(o.kwh)} kWh/moduł (${o.kind})`;
+}
+const CUSTOM_T = { customPanel: 'panel', customInv: 'inv', customBat: 'bat' };
 function cleanCustom(o, spec, base) {
   if (!o || typeof o !== 'object') return null;
-  const out = { ...base, id: 'custom', name: String(o.name || base.name).slice(0, 80) };
+  const out = { ...base, id: 'custom', name: '' };
   for (const [k] of spec.nums) { const v = Number(o[k]); if (Number.isFinite(v)) out[k] = Math.max(-100, Math.min(100000, v)); }
   for (const [k, , opts] of spec.sels) if (opts.some(x => x[0] === o[k])) out[k] = o[k];
+  out.name = customName(CUSTOM_T[spec.key], out);
   return out;
 }
 
@@ -152,7 +160,7 @@ function renderCustom() {
     const spec = CUSTOM_SPECS[t], cur = spec.get(c), isCustom = !!c[spec.key];
     const nums = spec.nums.map(([k, l]) => `<div class="field"><label for="cu-${t}-${k}">${l}</label><input id="cu-${t}-${k}" type="number" step="any" data-custom="${t}" data-p="${k}" value="${cur[k]}"></div>`).join('');
     const sels = spec.sels.map(([k, l, opts]) => `<div class="field"><label for="cu-${t}-${k}">${l}</label><select id="cu-${t}-${k}" data-custom="${t}" data-p="${k}" data-sel="1">${opts.map(([v, tx]) => `<option value="${v}" ${String(cur[k]) === String(v) ? 'selected' : ''}>${tx}</option>`).join('')}</select></div>`).join('');
-    return `<details class="custom-block" ${isCustom ? 'open' : ''}><summary>${label}: ${esc(cur.name)}${isCustom ? ' <span class="badge warn">własne parametry</span>' : ''}</summary><div class="fields" style="margin-top:10px">${nums}${sels}</div>${isCustom ? `<div class="row"><button class="btn tiny" type="button" data-resetcustom="${t}">Przywróć wartości z katalogu</button></div>` : ''}</details>`;
+    return `<details class="custom-block" id="cb-${t}" ${isCustom ? 'open' : ''}><summary>${label}: <span class="cn">${esc(cur.name)}</span>${isCustom ? ' <span class="badge warn">własne parametry</span>' : ''}</summary><div class="fields" style="margin-top:10px">${nums}${sels}</div>${isCustom ? `<div class="row"><button class="btn tiny" type="button" data-resetcustom="${t}">Przywróć wartości z katalogu</button></div>` : ''}</details>`;
   });
   $('customParams').innerHTML = blocks.join('');
 }

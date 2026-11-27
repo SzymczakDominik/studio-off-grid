@@ -3,7 +3,10 @@
 
 function handleNumberInput(el) {
   const k = el.dataset.key; if (!k) return false;
-  if (el.type === 'checkbox') c[k] = el.checked;
+  if (el.type === 'checkbox') {
+    if (k === 'autoCost' && !el.checked && last) { for (const f2 of ['pvCost', 'batCost', 'otherCost', 'replaceCost']) c[f2] = Math.round(last.e[f2]); if (c.replaceYear === 0 && last.e.replaceYear) c.replaceYear = last.e.replaceYear; }
+    c[k] = el.checked;
+  }
   else if (el.type === 'number') {
     if (el.value === '' || !Number.isFinite(el.valueAsNumber)) return true;
     let v = clamp(el.valueAsNumber, +el.min, +el.max); if (el.step === '1') v = Math.round(v); c[k] = v;
@@ -13,7 +16,7 @@ function handleNumberInput(el) {
 }
 
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-profile],[data-addon],[data-mode],[data-phases],[data-panel],[data-inv],[data-bat],[data-pc],[data-bc],[data-fix],[data-goto],#applyBest,.hcell,[data-day],[data-resetcustom],[data-remove]');
+  const t = e.target.closest('[data-profile],[data-addon],[data-mode],[data-phases],[data-panel],[data-inv],[data-bat],[data-pc],[data-bc],[data-fix],[data-goto],#applyBest,.hcell,[data-day],[data-resetcustom],[data-remove],[data-editcustom]');
   if (!t) return;
   const d = t.dataset;
   if (d.profile) return applyProfile(d.profile);
@@ -30,6 +33,7 @@ document.addEventListener('click', e => {
   if (t.id === 'applyBest') return applyCell(map.best.n, map.best.b);
   if (t.classList.contains('hcell')) { if (t.classList.contains('bad')) return toast('Ta kombinacja jest niezgodna technicznie z wybranym falownikiem (✖). Wybierz inną komórkę.'); return applyCell(+d.n, +d.b); }
   if (d.day) { setSimDay(pickDay(d.day)); document.querySelectorAll('[data-day]').forEach(b => b.classList.toggle('on', b === t)); return; }
+  if (d.editcustom) { openDrawer('d-install'); setTimeout(() => { const el = document.getElementById('cb-' + d.editcustom); if (el) { el.open = true; el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1600); } }, 120); return; }
   if (d.resetcustom) { c[CUSTOM_SPECS[d.resetcustom].key] = null; c.series = 0; renderCustom(); return schedule(); }
   if (d.remove !== undefined && d.remove !== '') { c.devices.splice(+d.remove, 1); c.annualTarget = 0; renderDevices(); return schedule(); }
 });
@@ -47,7 +51,9 @@ document.addEventListener('input', e => {
   if (el.dataset.custom) {
     const spec = CUSTOM_SPECS[el.dataset.custom], base = c[spec.key] || spec.get(c), p = el.dataset.p; let v;
     if (el.dataset.sel) v = el.value === 'true' ? true : el.value === 'false' ? false : el.value; else { v = el.valueAsNumber; if (!Number.isFinite(v)) return; }
-    c[spec.key] = { ...base, [p]: v, id: 'custom', name: base.name.replace(/ \(własne\)$/, '') + ' (własne)' }; c.series = 0; schedule();
+    const nx = { ...base, [p]: v, id: 'custom' }; nx.name = customName(el.dataset.custom, nx); c[spec.key] = nx; c.series = 0;
+    const sm = document.querySelector('#cb-' + el.dataset.custom + ' summary .cn'); if (sm) sm.textContent = nx.name;
+    schedule();
   }
 });
 document.addEventListener('change', e => {
