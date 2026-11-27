@@ -1,0 +1,50 @@
+{
+ "hero": {
+  "title": "Solar Panels at Logan Pass (51420891744).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Solar_Panels_at_Logan_Pass_(51420891744).jpg",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "artist": "GlacierNPS",
+  "credit": "Solar Panels at Logan Pass",
+  "size": [
+   1800,
+   1200
+  ]
+ },
+ "monter": {
+  "title": "Three men installing solar panels on a house.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Three_men_installing_solar_panels_on_a_house.jpg",
+  "license": "CC0",
+  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "artist": "W.carter",
+  "credit": "Own work",
+  "size": [
+   1400,
+   788
+  ]
+ },
+ "domek": {
+  "title": "Cabin with solar panels.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Cabin_with_solar_panels.jpg",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "artist": "Hillebrand Steve, U.S. Fish and Wildlife Service",
+  "credit": "http://www.public-domain-image.com/public-domain-images-pictures-free-stock-photos/architecture-public-domain-images-pictures/house-public-domain-images-pictures/cabin-with-solar-panels.jpg",
+  "size": [
+   1400,
+   933
+  ]
+ },
+ "licznik": {
+  "title": "Smart Meter (10945291434).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Smart_Meter_(10945291434).jpg",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "artist": "National Institute of Standards and Technology",
+  "credit": "Smart Meter",
+  "size": [
+   900,
+   773
+  ]
+ }
+}
