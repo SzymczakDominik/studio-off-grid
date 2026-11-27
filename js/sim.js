@@ -297,10 +297,13 @@ const Sim = (() => {
   }
 
   /* ---------- Oś doby ---------- */
-  let tl = { W: 520, x0: 40, x1: 478, y0: 18, y1: 196, n: 0 };
+  let tl = { H: 250, W: 520, x0: 40, x1: 478, y0: 18, y1: 196, n: 0 };
   function buildTimeline() {
     const svg = $('timeline'); if (!svg || !rows.length) return;
     const n = rows.length; tl.n = n;
+    const cw = svg.clientWidth, ch = svg.clientHeight;
+    tl.H = cw > 50 && ch > 50 ? clamp(Math.round(tl.W * ch / cw), 170, 420) : 250; tl.y1 = tl.H - 36;
+    svg.setAttribute('viewBox', `0 0 ${tl.W} ${tl.H}`);
     const hasBat = ctx && ctx.capacity > 0;
     const max = Math.max(.5, ...rows.map(r => Math.max(r.pv, r.house, r.grid))) * 1.15, X = i => tl.x0 + (tl.x1 - tl.x0) * i / n, Y = v => tl.y1 - (tl.y1 - tl.y0) * v / max, cx = i => X(i) + (X(1) - X(0)) / 2;
     const nf = v => v < 10 ? v.toFixed(1).replace('.', ',') : String(Math.round(v));
@@ -372,5 +375,6 @@ const Sim = (() => {
     lastT = performance.now(); raf = requestAnimationFrame(frame);
     if ('IntersectionObserver' in window) new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe($('scene'));
   }
-  return { init, setContext, setRows, play, setPosition, get playing() { return playing; }, get rows() { return rows; } };
+  function refit() { if (rows.length) { buildTimeline(); moveHead(); } }
+  return { init, refit, setContext, setRows, play, setPosition, get playing() { return playing; }, get rows() { return rows; } };
 })();

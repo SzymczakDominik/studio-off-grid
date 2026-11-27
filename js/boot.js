@@ -99,10 +99,25 @@ function setupScrollSpy() {
   upd();
 }
 
+/* dopasowanie wysokości symulacji do okna (rozkład: pasek sekcji przyklejony u góry) */
+function fitSim() {
+  const g = document.querySelector('.sim-grid'); if (!g) return;
+  if (window.innerWidth < 1181) { g.style.removeProperty('--simH'); return; }
+  const sw = document.querySelector('.stepper-wrap'), nav = document.getElementById('nav');
+  const sticky = (nav ? nav.offsetHeight : 68) + (sw ? sw.offsetHeight : 90);
+  const used = document.querySelector('.sim-top').offsetHeight + 10 + document.querySelector('.sim-toolbar').offsetHeight + 12 + 30 + 22;
+  const h = Math.max(470, Math.min(880, window.innerHeight - sticky - used));
+  g.style.setProperty('--simH', h + 'px');
+  document.getElementById('sim').style.scrollMarginTop = (sticky + 6) + 'px';
+  requestAnimationFrame(() => Sim.refit && Sim.refit());
+}
+window.addEventListener('resize', fitSim);
+
 function init() {
   hydrateIcons(); renderStep1(); renderMethod(); renderAdvanced(); bindStatic();
   Cloud.init(); Sim.init(); startHeroFx(); setupReveal(); setupScrollSpy();
   if ('IntersectionObserver' in window) new IntersectionObserver(es => { map.visible = es[0].isIntersecting; if (map.visible && !map.cells && !map.running && last) runMap(); }, { threshold: .15 }).observe(document.querySelector('.map-card'));
+  fitSim(); setTimeout(fitSim, 300); document.fonts && document.fonts.ready.then(fitSim);
   calculate();
   if (location.protocol !== 'file:' || navigator.onLine) fetchWeather(false);
 }
