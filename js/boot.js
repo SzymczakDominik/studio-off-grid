@@ -101,7 +101,7 @@ function setupScrollSpy() {
 
 function init() {
   hydrateIcons(); renderStep1(); renderMethod(); renderAdvanced(); bindStatic();
-  Sim.init(); startHeroFx(); setupReveal(); setupScrollSpy();
+  Cloud.init(); Sim.init(); startHeroFx(); setupReveal(); setupScrollSpy();
   if ('IntersectionObserver' in window) new IntersectionObserver(es => { map.visible = es[0].isIntersecting; if (map.visible && !map.cells && !map.running && last) runMap(); }, { threshold: .15 }).observe(document.querySelector('.map-card'));
   calculate();
   if (location.protocol !== 'file:' || navigator.onLine) fetchWeather(false);

@@ -22,6 +22,7 @@
     </nav>
     <div class="nav-act">
       <button class="btn ghost" id="openAdv" type="button" title="Parametry zaawansowane"><span aria-hidden="true">⚙</span><span class="lbl"> Zaawansowane</span></button>
+      <button class="btn ghost" id="openCloud" type="button" title="Konto i projekty w chmurze"><span aria-hidden="true">☁</span><span class="lbl"> Konto</span></button>
       <button class="btn ghost" id="saveProject" type="button" title="Zapisz projekt do pliku JSON"><span aria-hidden="true">⤓</span><span class="lbl"> Zapisz</span></button>
       <button class="btn ghost" id="importProject" type="button" title="Wczytaj projekt z pliku JSON"><span aria-hidden="true">⤒</span><span class="lbl"> Wczytaj</span></button>
       <button class="btn dark" id="print" type="button"><span class="lbl">Raport PDF </span><span aria-hidden="true">↗</span></button>
@@ -302,6 +303,31 @@
   </div>
 </aside>
 
+<div class="drawer-back" id="cloudBack" hidden></div>
+<aside class="cloud-modal" id="cloud" hidden role="dialog" aria-label="Konto i projekty">
+  <div class="drawer-head"><h2>Konto i projekty</h2><button class="btn tiny" id="closeCloud" type="button" aria-label="Zamknij">✕</button></div>
+  <div class="cloud-body">
+    <section id="cAuth">
+      <h3 id="cTitle">Zaloguj się</h3>
+      <p class="hint">Zapisuj zestawy w chmurze i wracaj do nich z dowolnego urządzenia.</p>
+      <form id="cForm" class="cform">
+        <div class="field"><label for="cEmail">E-mail</label><input id="cEmail" type="email" autocomplete="email" required></div>
+        <div class="field" id="cPassRow"><label for="cPass">Hasło (min. 8 znaków)</label><input id="cPass" type="password" autocomplete="current-password" minlength="8"></div>
+        <button class="btn primary" id="cGo" type="submit">Zaloguj</button>
+      </form>
+      <div class="status" id="cStatus" role="status"></div>
+      <p class="hint" id="cSwitch"></p>
+    </section>
+    <section id="cApp" hidden>
+      <div class="cuser"><span id="cUser"></span><button class="btn tiny" id="cLogout" type="button">Wyloguj</button></div>
+      <div class="field"><label for="cName">Nazwa projektu</label><input id="cName" type="text" maxlength="120"></div>
+      <button class="btn primary" id="cSave" type="button">Zapisz w chmurze</button>
+      <h4>Twoje projekty</h4>
+      <ul class="clist" id="cList"></ul>
+    </section>
+  </div>
+</aside>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="print-only" id="printSummary"></div>
 
@@ -314,6 +340,7 @@
 <script src="js/ui-core.js"></script>
 <script src="js/ui-steps.js"></script>
 <script src="js/ui-results.js"></script>
+<script src="js/cloud.js"></script>
 <script src="js/boot.js"></script>
 </body>
 </html>

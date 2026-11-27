@@ -25,3 +25,6 @@ node tests/compat.test.cjs
 - To narzędzie pomocnicze, nie zastępuje projektu i uprawnionego instalatora.
 
 Źródła zdjęć (do użytku wewnętrznego): `CREDITS.md`.
+
+## Konta i chmura
+Logowanie e-mailem i zapis projektów: Supabase (projekt `studio-off-grid`, tabela `projects` z RLS — każdy widzi tylko swoje). W kodzie jest wyłącznie klucz publishable (publiczny z założenia).
