@@ -207,7 +207,7 @@ function renderMap(soft) {
   $('heatY').innerHTML = [...bs].reverse().map(b => `<div>${b === 0 ? 'bez magazynu' : dec(b * bat.kwh) + ' kWh'}<small>${b ? b + '×' : ''}</small></div>`).join('');
   
   $('heatLegend').innerHTML = off ? '<span><i style="background:#26d7e5"></i>pełne pokrycie roku</span><span><i style="background:#f3b3aa"></i>braki prądu</span><span><i style="background:repeating-linear-gradient(135deg,#e7eef0,#e7eef0 3px,#d6e2e5 3px,#d6e2e5 6px)"></i>niezgodne technicznie</span><span>★ najtańszy zestaw bez braków</span><span>▢ Twój zestaw</span>' : '<span><i style="background:#26d7e5"></i>zysk po ' + c.horizon + ' latach (NPV)</span><span><i style="background:#f2a59b"></i>strata</span><span><i style="background:repeating-linear-gradient(135deg,#e7eef0,#e7eef0 3px,#d6e2e5 3px,#d6e2e5 6px)"></i>niezgodne technicznie</span><span>★ najlepszy zestaw</span><span>▢ Twój zestaw</span>';
-  $('mapHint').textContent = `Panele (oś pozioma) × magazyn (oś pionowa) na falowniku „${inv.name}”. Kliknij komórkę, aby ją wybrać.`;
+  $('mapHint').textContent = `Panele (oś pozioma) × magazyn (oś pionowa) na falowniku „${inv.name}”. Kliknij komórkę, aby ją wybrać.${c.autoCost ? '' : ' Twoje ręczne ceny są w mapie skalowane proporcjonalnie do liczby paneli i modułów.'}`;
   const b = map.best;
   if (b) {
     const same = b.n === curN && b.b === curB && bat.id === c.batId;
