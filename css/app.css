@@ -452,3 +452,5 @@ html,body{overflow-x:clip}
 .dbar i{font-style:normal;font-size:12px;font-weight:800;color:#06222a;white-space:nowrap;padding:0 4px}
 @media (max-width:640px){.daystats .dbal{grid-template-columns:1fr}}
 .daystats .dbar{padding:0;background:none;border:0;border-radius:7px}.daystats .dbar span{padding:0}
+#scene text{paint-order:stroke;stroke:rgba(4,20,24,.8);stroke-width:5px;stroke-linejoin:round}#scene #batPct{stroke-width:2px}
+@media (max-width:640px){.scene-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}#scene{min-width:680px}.scene-narr{position:sticky;left:0;max-width:100vw}}

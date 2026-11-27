@@ -88,9 +88,9 @@ const Sim = (() => {
 <g id="pvNode" class="s-node">
   <g transform="translate(70 168) skewX(-14)" id="pvTiles">${tiles.join('')}</g>
   <path d="M70 276 h232 l-6 12 h-220z" fill="#0a1f27" opacity=".9"/>
-  <text x="186" y="322" text-anchor="middle" font-size="19" font-weight="800" fill="#9fc3c8" letter-spacing="2">PANELE</text>
+  <text x="186" y="322" text-anchor="middle" font-size="19" font-weight="800" fill="#d9eef0" letter-spacing="2">PANELE</text>
   <text id="pvVal" x="186" y="362" text-anchor="middle" font-size="38" font-weight="850" fill="#fff">0</text>
-  <text id="pvSub" x="186" y="386" text-anchor="middle" font-size="16" fill="#9fc3c8"></text>
+  <text id="pvSub" x="186" y="386" text-anchor="middle" font-size="16" fill="#d9eef0"></text>
 </g>
 
 <!-- falownik -->
@@ -98,7 +98,7 @@ const Sim = (() => {
   <rect id="hubBox" x="435" y="244" width="130" height="124" rx="18" fill="#0d2a31" stroke="#26d7e5" stroke-width="2.5"/>
   <circle id="hubRing" cx="500" cy="300" r="34" fill="none" stroke="#26d7e5" stroke-width="3" opacity=".5"/>
   <path d="M478 300c7-16 15-16 22 0s15 16 22 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
-  <text x="500" y="262" text-anchor="middle" font-size="16" font-weight="800" fill="#9fc3c8" letter-spacing="2">FALOWNIK</text>
+  <text x="500" y="262" text-anchor="middle" font-size="16" font-weight="800" fill="#d9eef0" letter-spacing="2">FALOWNIK</text>
   <text id="hubVal" x="500" y="352" text-anchor="middle" font-size="17" font-weight="700" fill="#d3ecef"></text>
 </g>
 
@@ -108,8 +108,8 @@ const Sim = (() => {
   <rect x="552" y="428" width="9" height="20" rx="2" fill="#7ad07a"/>
   <g clip-path="url(#batClip)"><rect id="batFill" x="452" y="414" width="0" height="48" fill="url(#batG)"/></g>
   <text id="batPct" x="500" y="447" text-anchor="middle" font-size="26" font-weight="850" fill="#fff" stroke="#05191d" stroke-width=".6">0%</text>
-  <text x="500" y="492" text-anchor="middle" font-size="18" font-weight="800" fill="#9fc3c8" letter-spacing="2">MAGAZYN</text>
-  <text id="batSub" x="500" y="516" text-anchor="middle" font-size="16" fill="#b9d6da"></text>
+  <text x="500" y="492" text-anchor="middle" font-size="18" font-weight="800" fill="#d9eef0" letter-spacing="2">MAGAZYN</text>
+  <text id="batSub" x="500" y="516" text-anchor="middle" font-size="16" fill="#e3f3f5"></text>
 </g>
 
 <!-- dom -->
@@ -120,7 +120,7 @@ const Sim = (() => {
   <g id="smoke" opacity="0"><circle cx="885" cy="224" r="6" fill="#bfe0e4"/><circle cx="892" cy="206" r="8" fill="#bfe0e4" opacity=".7"/></g>
   ${windows}
   <rect id="door" x="778" y="366" width="26" height="40" rx="3" fill="#183c46"/>
-  <text x="830" y="436" text-anchor="middle" font-size="19" font-weight="800" fill="#9fc3c8" letter-spacing="2">DOM</text>
+  <text x="830" y="436" text-anchor="middle" font-size="19" font-weight="800" fill="#d9eef0" letter-spacing="2">DOM</text>
   <text id="houseVal" x="830" y="478" text-anchor="middle" font-size="38" font-weight="850" fill="#fff">0</text>
   <g id="devChips"></g>
   <g id="blackout" opacity="0"><rect x="738" y="220" width="190" height="190" fill="#05131a" opacity=".55"/><text x="830" y="322" text-anchor="middle" font-size="22" font-weight="900" fill="#ff7b6b">BRAK PRĄDU</text></g>
@@ -130,8 +130,8 @@ const Sim = (() => {
 <g id="gridNode" class="s-node">
   <g transform="translate(150 500) scale(1 .76) translate(-150 -500)" stroke="#9fb3b6" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M150 392 L130 500 M150 392 L170 500 M138 450 H162 M142 425 H158 M110 410 H190 M120 430 H180"/></g>
   <path d="M0 418 Q60 428 110 410 M190 410 Q240 395 300 402" fill="none" stroke="#9fb3b6" stroke-width="1.6" opacity=".7"/>
-  <text x="150" y="518" text-anchor="middle" font-size="17" font-weight="800" fill="#9fc3c8" letter-spacing="2" id="gridLbl">SIEĆ</text>
-  <text id="gridVal" x="150" y="539" text-anchor="middle" font-size="21" font-weight="850" fill="#fff">0</text>
+  <text x="150" y="528" text-anchor="middle" font-size="19" font-weight="800" fill="#d9eef0" letter-spacing="2" id="gridLbl">SIEĆ</text>
+  <text id="gridVal" x="150" y="562" text-anchor="middle" font-size="26" font-weight="850" fill="#fff">0</text>
   <text id="gridZone" x="262" y="497" text-anchor="start" font-size="15" fill="#f4cd8a"></text>
   <g id="gridOff" opacity="0"><line x1="104" y1="388" x2="196" y2="508" stroke="#e0584a" stroke-width="5" stroke-linecap="round"/></g>
 </g>
