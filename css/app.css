@@ -444,3 +444,11 @@ html,body{overflow-x:clip}
 .clist li small{display:block;color:var(--muted)}.clist li.empty{color:var(--muted);border-style:dashed}
 .status.err{color:#c0392b}
 @media print{.cloud-modal{display:none!important}}
+
+.daystats .dbal{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:14px;background:none;border:0;padding:0}
+.dbal>div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 14px}
+.dbar{display:flex;height:26px;border-radius:7px;overflow:hidden;margin-top:6px;gap:2px}
+.dbar span{display:grid;place-items:center;min-width:3px;transition:flex .5s var(--ease)}
+.dbar i{font-style:normal;font-size:12px;font-weight:800;color:#06222a;white-space:nowrap;padding:0 4px}
+@media (max-width:640px){.daystats .dbal{grid-template-columns:1fr}}
+.daystats .dbar{padding:0;background:none;border:0;border-radius:7px}.daystats .dbar span{padding:0}

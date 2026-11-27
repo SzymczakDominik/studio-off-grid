@@ -130,8 +130,8 @@ const Sim = (() => {
 <g id="gridNode" class="s-node">
   <g transform="translate(150 500) scale(1 .76) translate(-150 -500)" stroke="#9fb3b6" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M150 392 L130 500 M150 392 L170 500 M138 450 H162 M142 425 H158 M110 410 H190 M120 430 H180"/></g>
   <path d="M0 418 Q60 428 110 410 M190 410 Q240 395 300 402" fill="none" stroke="#9fb3b6" stroke-width="1.6" opacity=".7"/>
-  <text x="150" y="526" text-anchor="middle" font-size="19" font-weight="800" fill="#9fc3c8" letter-spacing="2" id="gridLbl">SIEĆ</text>
-  <text id="gridVal" x="150" y="556" text-anchor="middle" font-size="26" font-weight="850" fill="#fff">0</text>
+  <text x="150" y="518" text-anchor="middle" font-size="17" font-weight="800" fill="#9fc3c8" letter-spacing="2" id="gridLbl">SIEĆ</text>
+  <text id="gridVal" x="150" y="539" text-anchor="middle" font-size="21" font-weight="850" fill="#fff">0</text>
   <text id="gridZone" x="262" y="497" text-anchor="start" font-size="15" fill="#f4cd8a"></text>
   <g id="gridOff" opacity="0"><line x1="104" y1="388" x2="196" y2="508" stroke="#e0584a" stroke-width="5" stroke-linecap="round"/></g>
 </g>
@@ -329,7 +329,12 @@ const Sim = (() => {
     if (ctx && ctx.capacity > 0) items.push(['Magazyn (zakres)', Math.round(socMin) + '–' + Math.round(socMax) + '%']);
     if (spill > .05) items.push(['Zmarnowane', f(spill) + ' kWh']);
     if (unmet > .02) items.push(['Brak prądu', f(unmet) + ' kWh']);
-    el.innerHTML = items.map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('');
+    const dir = sum('direct'), dis = sum('discharge'), gH = Math.max(0, gT - sum('chargeGrid')), srcT = dir + dis + gH + unmet;
+    const chg = sum('chargePV'), pvTot = dir + chg + spill;
+    const seg = (items2, tot) => tot > 0.01 ? items2.map(([n, v, col]) => v > 0.005 ? `<span style="flex:${v};background:${col}" title="${n}: ${f(v)} kWh"><i>${v / tot > .13 ? n + ' ' + Math.round(v / tot * 100) + '%' : ''}</i></span>` : '').join('') : '';
+    const bars = `<div class="dbal"><div><small>Skąd energia dla domu</small><div class="dbar">${seg([['Panele', dir, '#26d7e5'], ['Magazyn', dis, '#7ad07a'], ['Sieć', gH, '#f0a63b'], ['Brak', unmet, '#e0584a']], srcT)}</div></div>
+      <div><small>Dokąd trafia produkcja paneli</small><div class="dbar">${seg([['Dom', dir, '#26d7e5'], ['Magazyn', chg, '#7ad07a'], ['Zmarnowane', spill, '#e0584a']], pvTot) || '<span style="flex:1;background:rgba(255,255,255,.1)"><i>brak produkcji</i></span>'}</div></div></div>`;
+    el.innerHTML = bars + items.map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('');
   }
 
   /* ---------- Pętla animacji ---------- */
