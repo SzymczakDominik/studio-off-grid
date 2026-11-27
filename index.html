@@ -132,10 +132,13 @@
           <h3>Roczne zużycie prądu</h3>
           <p class="hint">Znasz je z rachunku? Wpisz. Jeśli nie — zostaw oszacowanie dla wybranego domu.</p>
           <div class="bigfield">
-            <input type="number" id="annualKwh" min="300" max="60000" step="50" inputmode="numeric" aria-label="Roczne zużycie w kilowatogodzinach">
-            <span>kWh / rok</span>
+            <label class="bf-box" for="annualKwh"><span class="bf-hint">✎ Kliknij i wpisz wartość</span><input type="number" id="annualKwh" min="300" max="60000" step="50" inputmode="numeric" aria-label="Roczne zużycie w kilowatogodzinach"><span class="bf-unit">kWh / rok</span></label>
           </div>
-          <input type="range" id="annualRange" min="800" max="16000" step="100" aria-label="Roczne zużycie — suwak">
+          <div class="slider-box">
+            <div class="slider-lab"><b>…albo przesuń suwak</b><span>◀ ▶ lub strzałki na klawiaturze</span></div>
+            <input type="range" id="annualRange" min="800" max="16000" step="100" aria-label="Roczne zużycie — suwak">
+            <div class="slider-scale"><span style="left:0">800</span><span style="left:21%">4 000</span><span style="left:47.4%">8 000</span><span style="left:73.7%">12 000</span><span style="left:100%">16 000 kWh</span></div>
+          </div>
           <div class="usage-sub" id="usageSub"></div>
         </div>
         <div class="usage-side" id="usageSide"></div>
