@@ -67,17 +67,4 @@ function setupReveal() {
   setTimeout(() => els.forEach(e => e.classList.add('in')), 2500); /* zabezpieczenie */
 }
 
-/* Ikony SVG (proste, jednolite) */
-const ICON = {
-  panel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 8l2-4h14l2 4v9l-2 3H5l-2-3z"/><path d="M3 12h18M9 4l-1 16M15 4l1 16"/></svg>',
-  inv: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 9c1.5-2 2.5-2 4 0s2.500 2 4 0M8 15c1.500-2 2.500-2 4 0s2.500 2 4 0"/></svg>',
-  bat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 10v4M11 9l-2 3h4l-2 3"/></svg>',
-  flat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 21V6l8-3 8 3v15M9 21v-5h6v5M8 10h2M14 10h2"/></svg>',
-  house: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 9.500V21h14V9.500M10 21v-6h4v6"/></svg>',
-  heatpump: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 11l9-8 9 8M5 9.500V21h14V9.500"/><path d="M9 18c0-2 1.500-2.500 1.500-4.500M13 18c0-2 1.500-2.500 1.500-4.500"/></svg>',
-  heatev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 11l9-8 9 8M5 9.500V14M19 9.500V14"/><path d="M3 21h18M5 21v-3l1.500-3h7L15 18v3M7 18h6"/><path d="M17 15l-1.500 3h2L17 21" /></svg>',
-  cabin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M2 12l10-8 10 8M5 11v10h14V11"/><path d="M8 7l4-3.200L16 7" opacity="0"/><circle cx="12" cy="15" r="2.200"/></svg>',
-  grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2v20M7 22l5-20 5 20M5 9h14M6.500 15h11"/></svg>',
-  offgrid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.900 4.900l2.100 2.100M17 17l2.100 2.100M4.900 19.100L7 17M17 7l2.100-2.100"/></svg>'
-};
 function hydrateIcons(root = document) { root.querySelectorAll('[data-ico]').forEach(el => { if (!el.innerHTML) el.innerHTML = ICON[el.dataset.ico] || ''; }); }

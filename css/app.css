@@ -1,3 +1,5 @@
+@font-face{font-family:Manrope;font-style:normal;font-weight:400 800;font-display:swap;src:url(../fonts/manrope-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Manrope;font-style:normal;font-weight:400 800;font-display:swap;src:url(../fonts/manrope-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 /* Studio Off-Grid — kolorystyka: turkus #26d7e5, tło #eaf7f9, akcent #151515 */
 :root{
   --cyan:#26d7e5; --cyan-2:#7ff0f8; --teal:#198f9c; --teal-d:#0d5963; --bg:#eaf7f9; --bg-2:#f4fbfc; --ink:#151515; --ink-2:#2b3a3d; --muted:#566b70; --line:#cfe3e6; --white:#fff;
@@ -7,7 +9,7 @@
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:150px}
-body{margin:0;font:15px/1.55 "Segoe UI Variable","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+body{margin:0;font:15px/1.55 Manrope,"Segoe UI Variable","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
 img{max-width:100%;display:block}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -471,7 +473,7 @@ html,body{overflow-x:clip}
 .dtabs button.on{border-color:var(--ink)}
 @media (min-width:900px){.dtabs{grid-template-columns:repeat(6,1fr)}.dtabs button{padding:10px 4px;font-size:13px}}
 
-.wordmark{font-weight:900;font-size:26px;letter-spacing:.06em;color:var(--ink);line-height:1;white-space:nowrap;font-family:Montserrat,"Segoe UI Variable","Segoe UI",system-ui,sans-serif}
+.wordmark{font-weight:900;font-size:26px;letter-spacing:.06em;color:var(--ink);line-height:1;white-space:nowrap;font-family:Manrope,"Segoe UI Variable","Segoe UI",system-ui,sans-serif}
 .wordmark b{color:#1aa9b8;font-weight:900}
 .brand .wordmark{font-size:27px}.rp-head .wordmark{font-size:24px}
 @media (max-width:640px){.brand .wordmark{font-size:19px}}
@@ -496,7 +498,8 @@ html,body{overflow-x:clip}
 .daystats .dbal{grid-column:1/-1;grid-template-columns:1fr;gap:8px}
 .dbal>div{padding:8px 12px}
 .dbar{height:24px}
-@media (max-width:1180px){.sim-grid{grid-template-columns:1fr}.daystats{grid-template-columns:repeat(3,1fr)}}
+@media all{.sim-grid{grid-template-columns:1fr}}
+@media (max-width:1499px){.daystats{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:640px){.daystats{grid-template-columns:repeat(2,1fr)}}
 
 .sim-top h2 small{font-size:15px;font-weight:500;color:var(--muted);letter-spacing:0;margin-left:10px}
@@ -507,7 +510,7 @@ html,body{overflow-x:clip}
 .sim-left .daystats{grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}.sim-left .daystats>div{padding:7px 10px}.sim-left .daystats b{font-size:17px}
 
 /* ===== v0.3d: symulacja dopasowana do wysokości okna ===== */
-@media (min-width:1181px){
+@media (min-width:99999px){
   .sim-grid{height:var(--simH,640px)}
   .sim-left,.sim-right{height:100%;min-height:0;display:flex;flex-direction:column}
   .sim-left .scene-wrap{flex:1;min-height:0;display:flex;flex-direction:column;background:linear-gradient(180deg,#14507a,#0a1b1f)}
@@ -519,13 +522,13 @@ html,body{overflow-x:clip}
 }
 @media (max-height:820px){.stepper li small{display:none}.stepper li a{padding:6px 14px}.stepper{padding:6px 0}}
 
-@media (min-width:1181px) and (max-height:820px){
+@media (min-width:99999px) and (max-height:820px){
   .sim-top h2{font-size:24px}.sim-top h2 small{font-size:13px}.sim-wrap{padding-top:8px}
   .tl-legend,.tl-title small{display:none}.tl-title{font-size:14px}
   .sim-toolbar{padding-bottom:8px}.btn.play{width:40px;height:40px}
   .sim-grid{grid-template-columns:minmax(0,1.35fr) minmax(380px,1fr)}
 }
-@media (min-width:1181px) and (max-height:820px){.sim-left .daystats{grid-template-columns:repeat(6,1fr);gap:6px}.sim-left .daystats>div{padding:6px 8px}.sim-left .daystats small{font-size:10.5px}.sim-left .daystats b{font-size:15px}}
+@media (min-width:99999px) and (max-height:820px){.sim-left .daystats{grid-template-columns:repeat(6,1fr);gap:6px}.sim-left .daystats>div{padding:6px 8px}.sim-left .daystats small{font-size:10.5px}.sim-left .daystats b{font-size:15px}}
 
 /* pole rocznego zużycia: widocznie edytowalne + suwak */
 .bigfield{display:block;margin:10px 0 14px}
@@ -656,3 +659,21 @@ html,body{overflow-x:hidden;max-width:100%}
 .custom-block.inline summary{cursor:pointer;font-weight:800}
 .custom-block.inline .fields{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 th small{display:block;font-weight:500;font-size:11px;opacity:.75;line-height:1.25;margin-top:2px}
+
+.ni{display:inline-grid;width:20px;height:20px}.ni svg{width:100%;height:100%}
+h1,h2,h3{letter-spacing:-.02em}
+
+.lv svg,.fit svg{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}
+.lv{display:inline-grid;place-items:center}
+.fit{display:inline-flex;gap:5px;align-items:center}
+.pic svg,.m-pic svg{width:100%;height:100%}
+#scene .nico{overflow:visible}
+#scene .tile{stroke:#7ff0f8;stroke-width:.8;stroke-opacity:.5}
+
+/* symulacja w kroku „Wynik”: układ w jednej kolumnie, scena w pełnej szerokości */
+.sim-sec{margin:6px 0 4px}
+.sim-left .scene-wrap{background:#06161a}
+.sim-right .tl-card{padding:16px}
+#timeline{min-height:230px}
+@media (min-width:900px){.sim-right{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:stretch}.sim-right>.tl-card{grid-column:1}.sim-right>.dbal{grid-column:2;align-self:stretch}}
+.sim-right>.dbal{align-self:start}

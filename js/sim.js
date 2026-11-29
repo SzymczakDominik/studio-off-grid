@@ -45,8 +45,10 @@ const Sim = (() => {
   function build() {
     const svg = $('scene'); if (!svg || !ctx) return;
     const stars = Array.from({ length: 46 }, (_, i) => { const x = (i * 211 + 37) % 1000, y = (i * 97 + 13) % 250, r = .8 + ((i * 7) % 5) / 4; return `<circle class="star" cx="${x}" cy="${y}" r="${r}" fill="#fff"/>`; }).join('');
+    const ic = (name, x, y, sz, col) => { const m = (ICON[name] || '').match(/<svg[^>]*>([\s\S]*)<\/svg>/); return m ? `<svg x="${x}" y="${y}" width="${sz}" height="${sz}" viewBox="0 0 256 256" fill="${col}" class="nico">${m[1]}</svg>` : ''; };
+    const plate = (x, y, w, h, col) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="rgba(5,22,28,.74)" stroke="${col}" stroke-opacity=".45" stroke-width="1.5"/>`;
     const tiles = [];
-    for (let r = 0; r < 3; r++) for (let c = 0; c < 5; c++) tiles.push(`<rect class="tile" x="${c * 46}" y="${r * 33}" width="42" height="29" rx="3"/>`);
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 6; c++) tiles.push(`<rect class="tile" x="${c * 39}" y="${r * 33}" width="36" height="29" rx="2.5"/>`);
     const windows = [[772, 322], [822, 322], [872, 322]].map(([x, y], i) => `<rect class="win" data-i="${i}" x="${x}" y="${y}" width="32" height="34" rx="3"/>`).join('');
     const off = ctx.mode === 'off';
     svg.innerHTML = `
@@ -55,17 +57,23 @@ const Sim = (() => {
   <linearGradient id="gndG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f3a43"/><stop offset="1" stop-color="#071b20"/></linearGradient>
   <linearGradient id="tileG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16425a"/><stop offset="1" stop-color="#0b2231"/></linearGradient>
   <linearGradient id="batG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#34b67a"/><stop offset="1" stop-color="#7ad07a"/></linearGradient>
-  <radialGradient id="sunG"><stop offset="0" stop-color="#fff7c2"/><stop offset=".35" stop-color="#ffd76a"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></radialGradient>
+  <linearGradient id="hillB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b5a66"/><stop offset="1" stop-color="#0a2a31"/></linearGradient>
+  <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient>
+  <linearGradient id="hubG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14414a"/><stop offset="1" stop-color="#0a2229"/></linearGradient>
+  <radialGradient id="sunGrad"><stop offset="0" stop-color="#fff7c2"/><stop offset=".35" stop-color="#ffd76a"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></radialGradient>
   <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   <clipPath id="batClip"><rect x="452" y="414" width="96" height="48" rx="6"/></clipPath>
 </defs>
 <rect width="1000" height="580" fill="url(#skyG)"/>
 <g id="stars">${stars}</g>
-<g id="sunG" opacity="1"><circle id="sunHalo" r="110" fill="url(#sunG)"/><g id="rays" stroke="#ffe9a0" stroke-width="3" stroke-linecap="round" opacity=".7">${Array.from({ length: 12 }, (_, i) => `<line x1="0" y1="-40" x2="0" y2="-62" transform="rotate(${i * 30})"/>`).join('')}</g><circle id="sunCore" r="30" fill="#fff3b0"/></g>
+<g id="sunG" opacity="1"><circle id="sunHalo" r="110" fill="url(#sunGrad)"/><g id="rays" stroke="#ffe9a0" stroke-width="3" stroke-linecap="round" opacity=".7">${Array.from({ length: 12 }, (_, i) => `<line x1="0" y1="-40" x2="0" y2="-62" transform="rotate(${i * 30})"/>`).join('')}</g><circle id="sunCore" r="30" fill="#fff3b0"/></g>
 <g id="moon" opacity="0"><circle r="26" fill="#e9f3f8"/><circle cx="12" cy="-6" r="22" id="moonCut" fill="#0a2433"/></g>
 <g id="clouds"><g class="cloud" id="cl0"><ellipse cx="0" cy="0" rx="70" ry="22"/><ellipse cx="-34" cy="-14" rx="38" ry="22"/><ellipse cx="22" cy="-22" rx="42" ry="26"/></g><g class="cloud" id="cl1"><ellipse cx="0" cy="0" rx="90" ry="26"/><ellipse cx="-40" cy="-16" rx="46" ry="26"/><ellipse cx="30" cy="-26" rx="50" ry="30"/></g><g class="cloud" id="cl2"><ellipse cx="0" cy="0" rx="56" ry="18"/><ellipse cx="-24" cy="-12" rx="30" ry="18"/><ellipse cx="16" cy="-18" rx="34" ry="20"/></g></g>
+<path d="M0 360 C 140 300 260 350 400 318 S 640 290 780 330 S 940 320 1000 340 V580 H0Z" fill="url(#hillB)" opacity=".9"/>
 <path d="M0 400 C 120 360 220 392 340 372 S 560 340 680 372 S 900 350 1000 380 V580 H0Z" fill="url(#gndG)"/>
-<path d="M0 440 C 160 420 300 450 460 430 S 780 410 1000 440 V580 H0Z" fill="#06171b" opacity=".85"/>
+<g fill="#0a2a31" opacity=".9">${Array.from({ length: 22 }, (_, i) => { const x = 20 + i * 46 + (i % 3) * 9, y = 392 - ((i * 13) % 26) - (i % 2) * 14, h = 26 + (i * 7) % 18; return `<path d="M${x} ${y} l-9 ${h} h18z M${x} ${y - 12} l-7 ${h * .7} h14z"/>`; }).join('')}</g>
+<path d="M0 440 C 160 420 300 450 460 430 S 780 410 1000 440 V580 H0Z" fill="#06171b" opacity=".92"/>
+<g stroke="rgba(38,215,229,.09)" stroke-width="1" fill="none">${Array.from({ length: 9 }, (_, i) => `<path d="M0 ${452 + i * 15} H1000"/>`).join('')}${Array.from({ length: 21 }, (_, i) => `<path d="M${i * 50} 446 L${500 + (i - 10) * 150} 585"/>`).join('')}</g>
 
 <!-- ścieżki przepływu -->
 <g id="flows" fill="none">
@@ -86,16 +94,19 @@ const Sim = (() => {
 
 <!-- panele -->
 <g id="pvNode" class="s-node">
-  <g transform="translate(70 168) skewX(-14)" id="pvTiles">${tiles.join('')}</g>
-  <path d="M70 276 h232 l-6 12 h-220z" fill="#0a1f27" opacity=".9"/>
-  <text x="186" y="322" text-anchor="middle" font-size="19" font-weight="800" fill="#d9eef0" letter-spacing="2">PANELE</text>
-  <text id="pvVal" x="186" y="362" text-anchor="middle" font-size="38" font-weight="850" fill="#fff">0</text>
-  <text id="pvSub" x="186" y="386" text-anchor="middle" font-size="16" fill="#d9eef0"></text>
+  <path d="M96 276 l-6 22 M180 276 l0 22 M262 276 l6 22" stroke="#5d7f86" stroke-width="5" stroke-linecap="round"/>
+  <g transform="translate(70 168) skewX(-14)"><rect x="-6" y="-6" width="246" height="112" rx="6" fill="#0a1f27" stroke="#8fb4bb" stroke-width="2"/><g id="pvTiles">${tiles.join('')}</g><rect x="-6" y="-6" width="246" height="112" rx="6" fill="url(#glass)" pointer-events="none"/></g>
+  ${plate(70, 304, 232, 100, '#26d7e5')}
+  ${ic('panel', 82, 311, 26, '#26d7e5')}
+  <text x="116" y="330" font-size="19" font-weight="800" fill="#d9eef0" letter-spacing="2">PANELE</text>
+  <text id="pvVal" x="186" y="372" text-anchor="middle" font-size="38" font-weight="850" fill="#fff">0</text>
+  <text id="pvSub" x="186" y="394" text-anchor="middle" font-size="15" fill="#d9eef0"></text>
 </g>
 
 <!-- falownik -->
 <g id="hubNode" class="s-node">
-  <rect id="hubBox" x="435" y="244" width="130" height="124" rx="18" fill="#0d2a31" stroke="#26d7e5" stroke-width="2.5"/>
+  <rect id="hubBox" x="435" y="244" width="130" height="124" rx="18" fill="url(#hubG)" stroke="#26d7e5" stroke-width="2.5"/>
+  <path d="M452 330 h96 M452 336 h96 M452 342 h96" stroke="rgba(38,215,229,.18)" stroke-width="1.5"/>
   <circle id="hubRing" cx="500" cy="300" r="34" fill="none" stroke="#26d7e5" stroke-width="3" opacity=".5"/>
   <path d="M478 300c7-16 15-16 22 0s15 16 22 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
   <text x="500" y="262" text-anchor="middle" font-size="16" font-weight="800" fill="#d9eef0" letter-spacing="2">FALOWNIK</text>
@@ -104,30 +115,34 @@ const Sim = (() => {
 
 <!-- magazyn -->
 <g id="batNode" class="s-node">
+  ${plate(424, 398, 152, 130, '#7ad07a')}
   <rect x="448" y="410" width="104" height="56" rx="8" fill="#0d2a31" stroke="#7ad07a" stroke-width="2.5"/>
   <rect x="552" y="428" width="9" height="20" rx="2" fill="#7ad07a"/>
   <g clip-path="url(#batClip)"><rect id="batFill" x="452" y="414" width="0" height="48" fill="url(#batG)"/></g>
+  <path d="M476 414 v48 M500 414 v48 M524 414 v48" stroke="rgba(5,25,29,.55)" stroke-width="2"/>
   <text id="batPct" x="500" y="447" text-anchor="middle" font-size="26" font-weight="850" fill="#fff" stroke="#05191d" stroke-width=".6">0%</text>
-  <text x="500" y="492" text-anchor="middle" font-size="18" font-weight="800" fill="#d9eef0" letter-spacing="2">MAGAZYN</text>
-  <text id="batSub" x="500" y="516" text-anchor="middle" font-size="16" fill="#e3f3f5"></text>
+  <text x="500" y="494" text-anchor="middle" font-size="18" font-weight="800" fill="#d9eef0" letter-spacing="2">MAGAZYN</text>
+  <text id="batSub" x="500" y="518" text-anchor="middle" font-size="16" fill="#e3f3f5"></text>
 </g>
 
 <!-- dom -->
 <g id="houseNode" class="s-node">
+  ${plate(736, 412, 188, 78, '#26d7e5')}
   <path d="M730 296 L830 222 L930 296Z" fill="#183c46" stroke="#26d7e5" stroke-width="2" stroke-linejoin="round"/>
   <rect x="745" y="294" width="170" height="112" fill="#10292e" stroke="#26d7e5" stroke-width="2"/>
   <rect x="876" y="236" width="18" height="40" fill="#183c46"/>
   <g id="smoke" opacity="0"><circle cx="885" cy="224" r="6" fill="#bfe0e4"/><circle cx="892" cy="206" r="8" fill="#bfe0e4" opacity=".7"/></g>
   ${windows}
   <rect id="door" x="778" y="366" width="26" height="40" rx="3" fill="#183c46"/>
-  <text x="830" y="436" text-anchor="middle" font-size="19" font-weight="800" fill="#d9eef0" letter-spacing="2">DOM</text>
-  <text id="houseVal" x="830" y="478" text-anchor="middle" font-size="38" font-weight="850" fill="#fff">0</text>
+  <text x="830" y="434" text-anchor="middle" font-size="18" font-weight="800" fill="#d9eef0" letter-spacing="2">DOM</text>
+  <text id="houseVal" x="830" y="474" text-anchor="middle" font-size="38" font-weight="850" fill="#fff">0</text>
   <g id="devChips"></g>
   <g id="blackout" opacity="0"><rect x="738" y="220" width="190" height="190" fill="#05131a" opacity=".55"/><text x="830" y="322" text-anchor="middle" font-size="22" font-weight="900" fill="#ff7b6b">BRAK PRĄDU</text></g>
 </g>
 
 <!-- sieć -->
 <g id="gridNode" class="s-node">
+  ${plate(66, 506, 168, 66, '#f0a63b')}
   <g transform="translate(150 500) scale(1 .76) translate(-150 -500)" stroke="#9fb3b6" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M150 392 L130 500 M150 392 L170 500 M138 450 H162 M142 425 H158 M110 410 H190 M120 430 H180"/></g>
   <path d="M0 418 Q60 428 110 410 M190 410 Q240 395 300 402" fill="none" stroke="#9fb3b6" stroke-width="1.6" opacity=".7"/>
   <text x="150" y="528" text-anchor="middle" font-size="19" font-weight="800" fill="#d9eef0" letter-spacing="2" id="gridLbl">SIEĆ</text>
@@ -202,7 +217,7 @@ const Sim = (() => {
     refs.zoneTxt.textContent = `${zn} · ${price.toFixed(2).replace('.', ',')} zł/kWh`;
     refs.zoneDot.setAttribute('fill', v.zone === 'cheap' ? '#26d7e5' : v.zone === 'peak' ? '#f0a63b' : '#9fb3b6');
     refs.zoneBg.setAttribute('width', 44 + refs.zoneTxt.textContent.length * 7.4);
-    refs.cloudTxt.textContent = `${cloudAmt > .6 ? '☁ pochmurno' : cloudAmt > .3 ? '⛅ częściowe zachmurzenie' : '☀ słonecznie'}`;
+    refs.cloudTxt.textContent = !day ? '☾ noc' : cloudAmt > .6 ? '☁ pochmurno' : cloudAmt > .3 ? '⛅ częściowe zachmurzenie' : '☀ słonecznie';
     refs.sunTxt.textContent = `wschód ${fmtH(sr)} · zachód ${fmtH(ss)}`;
 
     /* przepływy */

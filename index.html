@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#eaf7f9">
 <meta name="description" content="Studio Off-Grid: dobierz fotowoltaikę, falownik i magazyn energii, sprawdź zgodność techniczną i policz oszczędność.">
 <title>Studio Off-Grid</title>
-<link rel="stylesheet" href="css/app.css?v=202611291223">
+<link rel="stylesheet" href="css/app.css?v=202611291230">
 </head>
 <body>
 <a class="skip" href="#s1">Przejdź do konfiguratora</a>
@@ -21,11 +21,11 @@
       <a href="#s4" data-nav="s4">Optymalizacja</a>
     </nav>
     <div class="nav-act">
-      <button class="btn ghost" id="openAdv" type="button" title="Parametry zaawansowane"><span aria-hidden="true">⚙</span><span class="lbl"> Zaawansowane</span></button>
-      <button class="btn ghost" id="openCloud" type="button" title="Konto i projekty w chmurze"><span aria-hidden="true">☁</span><span class="lbl"> Konto</span></button>
-      <button class="btn ghost" id="saveProject" type="button" title="Zapisz projekt do pliku JSON"><span aria-hidden="true">⤓</span><span class="lbl"> Zapisz</span></button>
-      <button class="btn ghost" id="importProject" type="button" title="Wczytaj projekt z pliku JSON"><span aria-hidden="true">⤒</span><span class="lbl"> Wczytaj</span></button>
-      <button class="btn dark" id="print" type="button"><span class="lbl">Raport PDF </span><span aria-hidden="true">↗</span></button>
+      <button class="btn ghost" id="openAdv" type="button" title="Parametry zaawansowane"><i class="ni" data-ico="gear"></i><span class="lbl"> Zaawansowane</span></button>
+      <button class="btn ghost" id="openCloud" type="button" title="Konto i projekty w chmurze"><i class="ni" data-ico="cloud"></i><span class="lbl"> Konto</span></button>
+      <button class="btn ghost" id="saveProject" type="button" title="Zapisz projekt do pliku JSON"><i class="ni" data-ico="save"></i><span class="lbl"> Zapisz</span></button>
+      <button class="btn ghost" id="importProject" type="button" title="Wczytaj projekt z pliku JSON"><i class="ni" data-ico="upload"></i><span class="lbl"> Wczytaj</span></button>
+      <button class="btn dark" id="print" type="button"><i class="ni" data-ico="pdf"></i><span class="lbl">Raport PDF</span></button>
       <input class="file" type="file" id="projectFile" accept=".json">
     </div>
   </div>
@@ -52,64 +52,14 @@
     <ol class="stepper" id="stepper" aria-label="Postęp">
       <li data-step="s1"><a href="#s1"><span>Twój dom<small>zużycie i taryfa</small></span></a></li>
       <li data-step="s2"><a href="#s2"><span>Sprzęt<small>panele · falownik · magazyn</small></span></a></li>
-      <li data-step="s3"><a href="#s3"><span>Wynik<small>efektywność i oszczędność</small></span></a></li>
+      <li data-step="s3"><a href="#s3"><span>Wynik<small>symulacja · oszczędność</small></span></a></li>
       <li data-step="s4"><a href="#s4"><span>Optymalizacja<small>co poprawić</small></span></a></li>
     </ol>
     <div class="stepper-bar"><span id="stepBar"></span></div>
   </div>
 </div>
 
-<div class="wrap sim-wrap">
-<section class="sim-sec" id="sim" aria-labelledby="simTitle">
-  <div class="sim-top">
-    <div><h2 id="simTitle">Symulacja na żywo <small>wybierz dzień i naciśnij ▶</small></h2></div>
-    <div class="sim-badges"><span class="badge" id="simSource"></span><span class="badge" id="simMode"></span></div>
-  </div>
-  <div class="sim-card">
-    <div class="sim-toolbar">
-      <div class="seg" role="group" aria-label="Scenariusz dnia">
-        <button type="button" data-day="summer">☀ Lato</button>
-        <button type="button" data-day="winter">❄ Zima</button>
-        <button type="button" data-day="worst">⚠ Najtrudniejszy dzień</button>
-      </div>
-      <div class="daycontrol">
-        <button class="btn tiny" id="prevDay" aria-label="Poprzedni dzień" type="button">←</button>
-        <input type="date" id="day" aria-label="Dzień symulacji">
-        <button class="btn tiny" id="nextDay" aria-label="Następny dzień" type="button">→</button>
-      </div>
-      <div class="playctl">
-        <button class="btn play" id="play" type="button" aria-label="Odtwarzaj lub zatrzymaj"><span id="playIco">▶</span></button>
-        <div class="seg small" role="group" aria-label="Prędkość">
-          <button type="button" data-speed="1" class="on">1×</button>
-          <button type="button" data-speed="2">2×</button>
-          <button type="button" data-speed="4">4×</button>
-        </div>
-      </div>
-    </div>
-    <div class="sim-grid">
-      <div class="sim-left">
-        <div class="scene-wrap">
-          <svg id="scene" viewBox="0 0 1000 585" role="img" aria-label="Animowany schemat przepływu energii: słońce, panele, falownik, magazyn, dom i sieć"></svg>
-          <div class="scene-narr" id="narr" aria-live="off"></div>
-        </div>
-        <div class="daystats" id="dayStats"></div>
-      </div>
-      <div class="sim-right">
-        <div class="tl-card">
-          <div class="tl-title">Doba godzina po godzinie <small>kliknij wykres lub przeciągnij suwak</small></div>
-          <div class="timeline-wrap">
-            <svg id="timeline" viewBox="0 0 520 250" role="img" aria-label="Wykres doby: produkcja, zużycie, pobór z sieci i stan magazynu"></svg>
-            <input type="range" id="scrub" min="0" max="23.99" step="0.01" value="6" aria-label="Godzina doby">
-            <div class="tl-read" id="tlRead"></div>
-            <div class="tl-legend"><span><i style="background:#26d7e5"></i>Produkcja paneli</span><span><i style="background:#fff"></i>Zużycie domu</span><span><i style="background:#f0a63b"></i>Pobór z sieci</span><span><i style="background:#7ad07a"></i>Naładowanie magazynu</span><span><i class="zone"></i>Tania strefa</span></div>
-          </div>
-        </div>
-        <div class="dbal" id="dayBal"></div>
-      </div>
-    </div>
-  </div>
-</section>
-</div>
+
 
 <main class="wrap studio" id="studio">
   <div class="col-main">
@@ -216,6 +166,55 @@
         <div><h2 id="t3">Wynik: efektywność i oszczędność</h2><p>Najważniejsze liczby w jednym miejscu — z prostym wyjaśnieniem, co oznaczają.</p></div>
       </div>
       <div id="verdict" class="verdict"></div>
+      <section class="sim-sec" id="sim" aria-labelledby="simTitle">
+        <div class="sim-top">
+          <div><h2 id="simTitle">Symulacja na żywo <small>wybierz dzień i naciśnij ▶</small></h2></div>
+          <div class="sim-badges"><span class="badge" id="simSource"></span><span class="badge" id="simMode"></span></div>
+        </div>
+        <div class="sim-card">
+          <div class="sim-toolbar">
+            <div class="seg" role="group" aria-label="Scenariusz dnia">
+              <button type="button" data-day="summer">☀ Lato</button>
+              <button type="button" data-day="winter">❄ Zima</button>
+              <button type="button" data-day="worst">⚠ Najtrudniejszy dzień</button>
+            </div>
+            <div class="daycontrol">
+              <button class="btn tiny" id="prevDay" aria-label="Poprzedni dzień" type="button">←</button>
+              <input type="date" id="day" aria-label="Dzień symulacji">
+              <button class="btn tiny" id="nextDay" aria-label="Następny dzień" type="button">→</button>
+            </div>
+            <div class="playctl">
+              <button class="btn play" id="play" type="button" aria-label="Odtwarzaj lub zatrzymaj"><span id="playIco">▶</span></button>
+              <div class="seg small" role="group" aria-label="Prędkość">
+                <button type="button" data-speed="1" class="on">1×</button>
+                <button type="button" data-speed="2">2×</button>
+                <button type="button" data-speed="4">4×</button>
+              </div>
+            </div>
+          </div>
+          <div class="sim-grid">
+            <div class="sim-left">
+              <div class="scene-wrap">
+                <svg id="scene" viewBox="0 0 1000 585" role="img" aria-label="Animowany schemat przepływu energii: słońce, panele, falownik, magazyn, dom i sieć"></svg>
+                <div class="scene-narr" id="narr" aria-live="off"></div>
+              </div>
+              <div class="daystats" id="dayStats"></div>
+            </div>
+            <div class="sim-right">
+              <div class="tl-card">
+                <div class="tl-title">Doba godzina po godzinie <small>kliknij wykres lub przeciągnij suwak</small></div>
+                <div class="timeline-wrap">
+                  <svg id="timeline" viewBox="0 0 520 250" role="img" aria-label="Wykres doby: produkcja, zużycie, pobór z sieci i stan magazynu"></svg>
+                  <input type="range" id="scrub" min="0" max="23.99" step="0.01" value="6" aria-label="Godzina doby">
+                  <div class="tl-read" id="tlRead"></div>
+                  <div class="tl-legend"><span><i style="background:#26d7e5"></i>Produkcja paneli</span><span><i style="background:#fff"></i>Zużycie domu</span><span><i style="background:#f0a63b"></i>Pobór z sieci</span><span><i style="background:#7ad07a"></i>Naładowanie magazynu</span><span><i class="zone"></i>Tania strefa</span></div>
+                </div>
+              </div>
+              <div class="dbal" id="dayBal"></div>
+            </div>
+          </div>
+        </div>
+      </section>
       <div id="alerts"></div>
       <div class="kpis" id="kpis"></div>
       <div class="two">
@@ -347,16 +346,17 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="print-only" id="printSummary"></div>
 
-<script src="js/engine.js?v=202611291223"></script>
-<script src="js/catalog.js?v=202611291223"></script>
-<script src="js/compat.js?v=202611291223"></script>
-<script src="js/insights.js?v=202611291223"></script>
-<script src="js/fx.js?v=202611291223"></script>
-<script src="js/sim.js?v=202611291223"></script>
-<script src="js/ui-core.js?v=202611291223"></script>
-<script src="js/ui-steps.js?v=202611291223"></script>
-<script src="js/ui-results.js?v=202611291223"></script>
-<script src="js/cloud.js?v=202611291223"></script>
-<script src="js/boot.js?v=202611291223"></script>
+<script src="js/engine.js?v=202611291230"></script>
+<script src="js/catalog.js?v=202611291230"></script>
+<script src="js/compat.js?v=202611291230"></script>
+<script src="js/insights.js?v=202611291230"></script>
+<script src="js/icons.js?v=202611291230"></script>
+<script src="js/fx.js?v=202611291230"></script>
+<script src="js/sim.js?v=202611291230"></script>
+<script src="js/ui-core.js?v=202611291230"></script>
+<script src="js/ui-steps.js?v=202611291230"></script>
+<script src="js/ui-results.js?v=202611291230"></script>
+<script src="js/cloud.js?v=202611291230"></script>
+<script src="js/boot.js?v=202611291230"></script>
 </body>
 </html>

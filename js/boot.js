@@ -118,7 +118,7 @@ function setupScrollSpy() {
 /* dopasowanie wysokości symulacji do okna (rozkład: pasek sekcji przyklejony u góry) */
 function fitSim() {
   const g = document.querySelector('.sim-grid'); if (!g) return;
-  if (window.innerWidth < 1181) { g.style.removeProperty('--simH'); return; }
+  g.style.removeProperty('--simH'); if (window.innerWidth) return;
   const sw = document.querySelector('.stepper-wrap'), nav = document.getElementById('nav');
   const sticky = (nav ? nav.offsetHeight : 68) + (sw ? sw.offsetHeight : 90);
   const used = document.querySelector('.sim-top').offsetHeight + 10 + document.querySelector('.sim-toolbar').offsetHeight + 12 + 30 + 22;

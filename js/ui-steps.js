@@ -94,7 +94,7 @@ function fitFor(patch) {
   const errs = comp.items.filter(i => i.level === 'err'), warns = comp.items.filter(i => i.level === 'warn');
   return { level: errs.length ? 'err' : warns.length ? 'warn' : 'ok', text: errs.length ? errs[0].title : warns.length ? warns[0].title : 'Pasuje do reszty zestawu', n: errs.length + warns.length };
 }
-const fitIcon = { ok: '✔', warn: '⚠', err: '✖' };
+const fitIcon = { ok: ICON.ok, warn: ICON.warn, err: ICON.bad };
 const fitHTML = ft => `<span class="fit ${ft.level}">${fitIcon[ft.level]} ${esc(ft.text)}</span>`;
 const spec = t => `<span>${t}</span>`;
 
@@ -149,7 +149,7 @@ function gaugeHTML(m, level) {
   if (m.kind === 'max') { const sc = m.limit * 1.3; fill = clamp(m.cur / sc, 0, 1) * 100; lim = 100 / 1.3; } else { const sc = m.limit * 2; fill = clamp(m.cur / sc, 0, 1) * 100; lim = 50; }
   return `<div class="gauge" aria-hidden="true"><div class="fill" style="width:${fill}%;background:${col}"></div><div class="lim" style="left:${lim}%"></div></div><div class="gauge-cap"><span>${m.label}: <b>${fmtv(m.cur)} ${m.unit}</b></span><span>${m.kind === 'max' ? 'limit' : 'minimum'}: ${fmtv(m.limit)} ${m.unit}</span></div>`;
 }
-const LV_ICON = { err: '✖', warn: '!', info: 'i', ok: '✔' };
+const LV_ICON = { err: ICON.bad, warn: ICON.warn, info: ICON.info, ok: ICON.ok };
 function citemHTML(it, idx) {
   const fx = (it.level === 'err' || it.level === 'warn') ? fixesFor(it) : null;
   return `<div class="citem ${it.level}" style="animation-delay:${Math.min(idx, 8) * 35}ms"><span class="lv" aria-hidden="true">${LV_ICON[it.level]}</span><div><span class="grp">${it.group}</span><b>${esc(it.title)}</b><p>${esc(it.text)}</p>${it.fix ? `<span class="fixit">→ ${esc(it.fix)}</span>` : ''}${it.metric ? gaugeHTML(it.metric, it.level) : ''}${fx ? `<div class="row"><button class="btn tiny primary" type="button" data-fix="${it.id}">${esc(fx.label)}</button></div>` : ''}</div></div>`;
