@@ -129,7 +129,13 @@ function fieldHTML(spec, pre = 'f') {
 }
 const TARIFF_KEYS = ['flat', 'cheap', 'peak', 'mid', 'nightStart', 'nightEnd', 'dayStart', 'dayEnd', 'morningStart', 'morningEnd', 'winterStart', 'winterEnd', 'summerStart', 'summerEnd'];
 function tariffShows(k) { return c.tariff === 'G11' ? k === 'flat' : c.tariff === 'G13' ? !['flat', 'nightStart', 'nightEnd', 'dayStart', 'dayEnd'].includes(k) : ['cheap', 'peak', 'nightStart', 'nightEnd', 'dayStart', 'dayEnd'].includes(k); }
+function renderTariffStrip() {
+  const el = document.getElementById('tariffStrip'); if (!el) return;
+  const col = { cheap: '#26d7e5', peak: '#f0a63b', mid: '#9fb3b6', flat: '#c6d6d9' }, nm = { cheap: 'tania', peak: 'szczyt', mid: 'pośrednia', flat: 'całodobowa' };
+  el.innerHTML = Array.from({ length: 24 }, (_, h) => { const z = zone(c, { h, w: 2, d: '2023-06-13', m: 6 }); return `<div style="background:${col[z] || col.flat}" title="${h}:00 — ${nm[z] || ''}"></div>`; }).join('');
+}
 function tariffVisibility() {
+  renderTariffStrip();
   document.querySelectorAll('#tariffFields .field, #tariffSimple .field').forEach(el => { const k = el.dataset.k; if (TARIFF_KEYS.includes(k)) el.classList.toggle('hide', !tariffShows(k)); });
 }
 function renderAdvanced() {
