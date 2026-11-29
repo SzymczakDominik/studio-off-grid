@@ -54,6 +54,7 @@ function renderResults() {
         <div class="rp-bar"><span>Przez magazyn</span>${rbar(m.share.stored, 1, '#7ad07a')}<b>${Math.round(m.share.stored * 100)}%</b></div>
         <div class="rp-bar"><span>Niewykorzystana</span>${rbar(m.share.spill, 1, '#e0584a')}<b>${Math.round(m.share.spill * 100)}%</b></div></div>
     </div>
+    ${shoppingList(e, m, fin)}
     <p class="rp-foot">Założenia: ${c.year}, ${esc(sourceName())}, zużycie domu ${f(r.house)} kWh/rok, horyzont ${e.horizon} lat. Wynik orientacyjny — parametry sprzętu to typowe klasy, nie oferta ani projekt elektryczny.</p>`;
 
   const alerts = [];
@@ -274,4 +275,19 @@ function renderMethod() {
   <p><b>Katalog sprzętu</b> zawiera typowe parametry klas urządzeń (nie konkretnych produktów, ceny orientacyjne brutto). Przed zakupem wpisz wartości z kart katalogowych w ⚙ Zaawansowane → Instalacja → Własne parametry.</p>
   <p><b>Wskaźniki.</b> Samowystarczalność = energia z własnych paneli zużyta w domu / zużycie domu. Wykorzystanie produkcji = (produkcja po limicie falownika − niewykorzystana nadwyżka) / produkcja. Koszt własnej energii = (nakład + serwis + wymiana) / energia z paneli w horyzoncie, z degradacją. Zwrot nominalny uwzględnia wzrost cen prądu, degradację korzyści, serwis i wymianę magazynu; NPV jest zdyskontowane.</p>
   <p><b>Ograniczenia.</b> Jedna połać dachu, model AC-coupled, krok 1 h (szczyty mocy chwilowej są uśrednione — dlatego osobno oceniamy rozruch silników), brak net-billingu, harmonogramów 15-min i optymalizacji sterowania, brak kredytu i podatków. Dane demonstracyjne są syntetyczne. Stawki i godziny taryf to przykłady, nie cennik żadnego operatora. To narzędzie pomocnicze — nie zastępuje projektu elektrycznego ani oferty instalatora.</p>`;
+}
+
+/* ---------- Lista zakupowa do raportu ---------- */
+function shoppingList(e, m, fin) {
+  const pn = getPanel(c), iv = getInv(c), bt = getBat(c), u = batteryUsable(c), n = u.ok && u.pk && u.pk.n ? u.pk.n : 0, off = c.mode === 'off';
+  const sp = (...a) => a.filter(Boolean).join(' · '), num = v => (Math.round(v * 100) / 100).toLocaleString('pl-PL');
+  const rows = [];
+  if (c.panels > 0) rows.push(['Panele fotowoltaiczne', esc(pn.name || ''), sp(`${num(pn.wp)} Wp`, `Voc ${num(pn.voc)} V`, `Vmp ${num(pn.vmp)} V`, `Isc ${num(pn.isc)} A`, `Imp ${num(pn.imp)} A`, `${num(pn.w)} × ${num(pn.h)} m`, `wsp. mocy ${num(pn.tcP)} %/°C`), c.panels, pn.price]);
+  rows.push(['Falownik', esc(iv.name || ''), sp(`${num(iv.acKw)} kW AC`, `${iv.phases}-faz.`, iv.type === 'hybrid' ? 'hybrydowy' : iv.type === 'offgrid' ? 'off-grid' : iv.type === 'ongrid' ? 'sieciowy' : '', `MPPT ${iv.mppt}×${iv.strPerMppt} (${num(iv.mpptMin)}–${num(iv.mpptMax)} V)`, `maks. DC ${num(iv.vdcMax)} V`, `maks. PV ${num(iv.maxPvKw)} kW`, iv.epsKw ? `awaryjnie ${num(iv.epsKw)} kW` : '', iv.bat && iv.bat !== 'none' ? `bateria ${iv.bat} ${num(iv.vbMin)}–${num(iv.vbMax)} V` : 'bez baterii', `sprawność ${num(iv.eff)}%`), 1, iv.price]);
+  if (n > 0) rows.push(['Magazyn energii (moduły)', esc(bt.name || ''), sp(`${num(bt.kwh)} kWh/moduł`, `razem ${num(e.capacity)} kWh`, bt.kind, `${num(bt.vNom)} V (${num(bt.vMin)}–${num(bt.vMax)} V)`, `ład. ${num(bt.chargeA)} A / rozład. ${num(bt.dischargeA)} A`, `sprawność ${num(bt.etaC)}/${num(bt.etaD)}%`), n, bt.price]);
+  const listed = rows.reduce((a, r) => a + r[3] * r[4], 0), total = e.pvCost + e.batCost + e.otherCost, rest = Math.round(total - listed);
+  const body = rows.map((r, i) => `<tr><td>${i + 1}</td><td><b>${r[0]}</b><br>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]} szt.</td><td class="n">${money(r[4])}</td><td class="n">${money(r[3] * r[4])}</td></tr>`).join('');
+  const extra = rest !== 0 ? `<tr><td>${rows.length + 1}</td><td><b>${rest > 0 ? 'Montaż, okablowanie i pozostałe' : 'Korekta ręcznych cen'}</b></td><td>${rest > 0 ? 'konstrukcja, zabezpieczenia AC/DC, kable, robocizna' + (off ? ', wyposażenie off-grid' : '') : 'różnica względem cen urządzeń'}</td><td class="n">1</td><td class="n">${money(rest)}</td><td class="n">${money(rest)}</td></tr>` : '';
+  const grant = c.grant > 0 ? `<tr class="sub"><td colspan="5">Dotacja</td><td class="n">−${money(c.grant)}</td></tr>` : '';
+  return `<div class="rp-list"><h3>Lista zakupowa</h3><table><thead><tr><th>Lp.</th><th>Urządzenie</th><th>Specyfikacja</th><th>Ilość</th><th>Cena jedn.</th><th>Wartość</th></tr></thead><tbody>${body}${extra}${grant}<tr class="tot"><td colspan="5">Razem (orientacyjnie)</td><td class="n">${money(fin.invest)}</td></tr></tbody></table><p class="rp-note">Ceny z katalogu lub wpisane ręcznie — orientacyjne, bez oferty. Przed zakupem sprawdź dostępność i dane w karcie katalogowej konkretnego modelu.${c.series > 0 || e._series ? ` Układ paneli: ${e._series} w szeregu (łańcuch).` : ''}</p></div>`;
 }
