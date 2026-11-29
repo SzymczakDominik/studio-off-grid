@@ -692,10 +692,7 @@ h1,h2,h3{letter-spacing:-.02em}
   .s2-left .optgrid{grid-template-columns:minmax(0,1fr)}
   .s2-right{position:static;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
 }
-@container main (min-width:1260px){
-  .s2-grid{grid-template-columns:minmax(0,1fr) 340px;align-items:start}
-  .s2-right{position:sticky;top:160px;grid-template-columns:minmax(0,1fr)}
-}
+
 /* symulacja: scena po lewej, doba po prawej */
 @container main (min-width:1000px){
   .sim-grid{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}
@@ -761,3 +758,6 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 h4 .hint{display:block;font-weight:500;text-transform:none;letter-spacing:0;margin-top:2px}
 .tariff-card>.cg-head,.two>.card>.cg-head{margin-bottom:6px}
 @media (max-width:640px){.modes{grid-template-columns:minmax(0,1fr)}}
+
+/* krok 2: schemat i zgodność pod trzema kolumnami, w jednym rzędzie */
+@container main (min-width:880px){.s2-right{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
