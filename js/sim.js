@@ -91,7 +91,7 @@ const Sim = (() => {
     tag('inv', 'Falownik', `${kw(acOut)} / ${kw(lim)} kW`, acOut / lim > 1.001 ? 'przeciążony' : '', acOut / lim > 1.001 ? 'bad' : '');
     tag('bat', 'Magazyn', hasBat ? Math.round(pct) + '%' : '—', !hasBat ? 'brak magazynu' : flowsChg > .05 ? `ładuje się +${kw(flowsChg)} kW` : v.discharge > .05 ? `oddaje −${kw(v.discharge)} kW` : 'czuwa', !hasBat ? 'dim' : pct < 15 ? 'bad' : '');
     const l = { h: v.row.h, d: v.row.d };
-    const act = (c.devices || []).map(d => ({ n: d.name.replace(/\s*\(.*?\)/, ''), w: deviceLoad(d, l) * (c.loadScale || 1) * 1000 })).filter(x => x.w > 20).sort((a, b) => b.w - a.w)[0];
+    const act = (c.devices || []).map(d => ({ n: d.name.replace(/\s*\(.*?\)/, ''), w: deviceLoad(d, l, c.tMin) * (c.loadScale || 1) * 1000 })).filter(x => x.w > 20).sort((a, b) => b.w - a.w)[0];
     tag('house', 'Dom', kw(v.house) + ' kW', dark ? 'brak prądu' : act ? `${act.n.length > 20 ? act.n.slice(0, 19) + '…' : act.n} · ${fmtW(act.w)}` : '', dark ? 'bad' : '');
     tag('grid', off ? 'Sieć · odłączona' : 'Sieć', off ? '—' : kw(v.grid) + ' kW', !off && v.grid > .05 ? `płacisz ${(v.grid * price).toFixed(2).replace('.', ',')} zł/h` : '', off ? 'dim' : '');
     /* scena */

@@ -54,7 +54,7 @@ document.addEventListener('input', e => {
   if (el.dataset.d) {
     const d = c.devices[+el.dataset.i]; if (!d) return; const k = el.dataset.d;
     if (el.type === 'number') { if (el.value === '') return; d[k] = clamp(el.valueAsNumber, +el.min, +el.max); if (k === 'start') d[k] = Math.round(d[k]); } else d[k] = el.value;
-    c.annualTarget = 0; schedule(); return;
+    c.annualTarget = 0; if (k === 'season') renderDevices(); schedule(); return;
   }
   if (el.dataset.custom) {
     const spec = CUSTOM_SPECS[el.dataset.custom], base = c[spec.key] || spec.get(c), p = el.dataset.p; let v;

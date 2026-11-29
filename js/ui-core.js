@@ -67,7 +67,7 @@ function cleanConfig(o) {
   v.customPanel = cleanCustom(o.customPanel, CUSTOM_SPECS.panel, byId(catalog.panels, v.panelId));
   v.customInv = cleanCustom(o.customInv, CUSTOM_SPECS.inv, byId(catalog.inverters, v.invId));
   v.customBat = cleanCustom(o.customBat, CUSTOM_SPECS.bat, byId(catalog.batteries, v.batId));
-  if (Array.isArray(o.devices)) v.devices = o.devices.slice(0, 100).map(d => ({ key: typeof d.key === 'string' ? d.key.slice(0, 20) : undefined, name: String(d.name ?? 'Urządzenie').slice(0, 100), w: clamp(Number(d.w) || 0, 0, 100000), hours: clamp(Number(d.hours) || 0, 0, 24), start: clamp(Math.round(Number(d.start) || 0), 0, 23), days: ['all', 'work', 'weekend'].includes(d.days) ? d.days : 'all', season: ['all', 'winter', 'summer'].includes(d.season) ? d.season : 'all', surge: clamp(Number(d.surge) || 1, 1, 10) }));
+  if (Array.isArray(o.devices)) v.devices = o.devices.slice(0, 100).map(d => ({ key: typeof d.key === 'string' ? d.key.slice(0, 20) : undefined, name: String(d.name ?? 'Urządzenie').slice(0, 100), w: clamp(Number(d.w) || 0, 0, 100000), hours: clamp(Number(d.hours) || 0, 0, 24), start: clamp(Math.round(Number(d.start) || 0), 0, 23), days: ['all', 'work', 'weekend'].includes(d.days) ? d.days : 'all', season: ['all', 'winter', 'summer', 'heating'].includes(d.season) ? d.season : 'all', tOn: clamp(Number.isFinite(Number(d.tOn)) && d.tOn !== null && d.tOn !== '' ? Number(d.tOn) : 12, -10, 25), surge: clamp(Number(d.surge) || 1, 1, 10) }));
   else v.devices = copy(defaults.devices);
   if (v.socMax < v.socMin) v.socMax = v.socMin;
   return v;
@@ -92,10 +92,10 @@ function seriesData() { validateSource(); const h = hours(); return source === '
 
 /* roczne zużycie domu bez skalowania (do suwaka) */
 function rawAnnual() {
-  const key = JSON.stringify([c.devices, c.baseW, c.year, !!loadMap]);
+  const key = JSON.stringify([c.devices, c.baseW, c.year, !!loadMap, c.tMin, source, source === 'weather' ? weatherMap.size : 0]);
   if (rawAnnualCache.key === key) return rawAnnualCache.v;
   const h = hours(); let v;
-  if (loadMap) v = h.reduce((a, l) => a + (loadMap.get(l.t) || 0), 0); else v = generateLoad({ ...c, loadScale: 1 }, h, null).reduce((a, x) => a + x, 0);
+  if (loadMap) v = h.reduce((a, l) => a + (loadMap.get(l.t) || 0), 0); else v = generateLoad({ ...c, loadScale: 1 }, source === 'weather' ? h.map(l => ({ ...l, temp: (weatherMap.get(l.t) || {}).temp })) : h, null).reduce((a, x) => a + x, 0);
   rawAnnualCache = { key, v }; return v;
 }
 function applyAnnualTarget() { const raw = rawAnnual(); c.loadScale = loadMap ? 1 : (c.annualTarget > 0 && raw > 0 ? clamp(c.annualTarget / raw, .05, 20) : 1); }
@@ -161,7 +161,7 @@ function syncFields() {
 function renderDevices() {
   const fd = (d, i, k, label, min, max, step) => `<div class="field"><label for="d-${i}-${k}">${label}</label><input id="d-${i}-${k}" type="number" min="${min}" max="${max}" step="${step}" data-i="${i}" data-d="${k}" value="${d[k]}"></div>`;
   const sd = (d, i, k, label, opts) => `<div class="field"><label for="d-${i}-${k}">${label}</label><select id="d-${i}-${k}" data-i="${i}" data-d="${k}">${opts.map(([v, t]) => `<option value="${v}" ${d[k] === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>`;
-  $('devices').innerHTML = c.devices.map((d, i) => `<div class="device"><div class="device-head"><input aria-label="Nazwa urządzenia ${i + 1}" data-i="${i}" data-d="name" value="${esc(d.name)}"><button aria-label="Usuń urządzenie ${i + 1}" data-remove="${i}" type="button">×</button></div><div class="fields">${fd(d, i, 'w', 'Moc średnia (W)', 0, 100000, 1)}${fd(d, i, 'hours', 'Czas (h/dzień)', 0, 24, .25)}${fd(d, i, 'start', 'Start (h)', 0, 23, 1)}${fd(d, i, 'surge', 'Krotność prądu rozruchu', 1, 10, .5)}${sd(d, i, 'days', 'Dni', [['all', 'Codziennie'], ['work', 'Robocze'], ['weekend', 'Weekend']])}${sd(d, i, 'season', 'Sezon', [['all', 'Cały rok'], ['winter', 'Paź–mar'], ['summer', 'Kwi–wrz']])}</div><div class="device-total" id="dt-${i}"></div></div>`).join('');
+  $('devices').innerHTML = c.devices.map((d, i) => `<div class="device"><div class="device-head"><input aria-label="Nazwa urządzenia ${i + 1}" data-i="${i}" data-d="name" value="${esc(d.name)}"><button aria-label="Usuń urządzenie ${i + 1}" data-remove="${i}" type="button">×</button></div><div class="fields">${fd(d, i, 'w', 'Moc średnia (W)', 0, 100000, 1)}${fd(d, i, 'hours', 'Czas (h/dzień)', 0, 24, .25)}${fd(d, i, 'start', 'Start (h)', 0, 23, 1)}${fd(d, i, 'surge', 'Krotność prądu rozruchu', 1, 10, .5)}${sd(d, i, 'days', 'Dni', [['all', 'Codziennie'], ['work', 'Robocze'], ['weekend', 'Weekend']])}${sd(d, i, 'season', 'Sezon', [['all', 'Cały rok'], ['winter', 'Paź–mar'], ['summer', 'Kwi–wrz'], ['heating', 'Sezon grzewczy (wg temperatury)']])}${d.season === 'heating' ? fd(d, i, 'tOn', 'Ogrzewanie włącza się poniżej (°C)', -10, 25, 1) : ''}</div><div class="device-total" id="dt-${i}"></div></div>`).join('');
 }
 function customSig() { return [!!c.customPanel, !!c.customInv, !!c.customBat].join(); }
 function renderCustom(force) {

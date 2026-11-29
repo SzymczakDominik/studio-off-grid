@@ -15,6 +15,9 @@ const presets = {
   ev: { key: 'ev', name: 'Ładowarka samochodu elektrycznego', w: 3700, hours: 2, start: 22, days: 'work', season: 'all', surge: 1 },
   ac: { key: 'ac', name: 'Klimatyzacja', w: 800, hours: 6, start: 12, days: 'all', season: 'summer', surge: 2.5 },
   pump: { key: 'pump', name: 'Pompa wody / hydrofor', w: 600, hours: 1, start: 7, days: 'all', season: 'all', surge: 3 },
+  heater: { key: 'heater', name: 'Grzejnik elektryczny / konwektor', w: 2000, hours: 24, start: 0, days: 'all', season: 'heating', tOn: 12, surge: 1 },
+  floor: { key: 'floor', name: 'Elektryczne ogrzewanie podłogowe (maty)', w: 1500, hours: 24, start: 0, days: 'all', season: 'heating', tOn: 12, surge: 1 },
+  eboiler: { key: 'eboiler', name: 'Ogrzewanie elektryczne domu (piec/kocioł) — zamiast węgla', w: 6000, hours: 24, start: 0, days: 'all', season: 'heating', tOn: 12, surge: 1.5 },
   freezer: { key: 'freezer', name: 'Zamrażarka', w: 40, hours: 24, start: 0, days: 'all', season: 'all', surge: 4 }
 };
 

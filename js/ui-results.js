@@ -93,7 +93,7 @@ function renderResults() {
   $('sourceBadge').textContent = sourceName(); $('sourceBadge').classList.toggle('warn', source === 'demo');
   $('simSource').textContent = sourceName(); $('simSource').classList.toggle('warn', source === 'demo');
   $('simMode').textContent = off ? 'Off-grid · bez sieci' : 'Hybryda · zero-export';
-  c.devices.forEach((d, i) => { const el = $('dt-' + i); if (el) el.textContent = f(sum(s.map(l => deviceLoad(d, l))) * (c.loadScale || 1)) + ' kWh/rok (szacunek)'; });
+  c.devices.forEach((d, i) => { const el = $('dt-' + i); if (el) el.textContent = f(sum(s.map(l => deviceLoad(d, l, c.tMin))) * (c.loadScale || 1)) + ' kWh/rok (szacunek)'; });
   $('loadInfo').textContent = (loadMap ? 'Import CSV aktywny. ' : 'Harmonogram urządzeń aktywny. ') + `Dom: ${f(r.house)} kWh/rok, ${dec(r.house / (s.length / 24))} kWh/dzień. Pobór falownika dodatkowo: ${f(r.demand - r.house)} kWh.`;
 }
 
