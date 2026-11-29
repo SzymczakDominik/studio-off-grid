@@ -761,3 +761,4 @@ h4 .hint{display:block;font-weight:500;text-transform:none;letter-spacing:0;marg
 
 /* krok 2: schemat i zgodność pod trzema kolumnami, w jednym rzędzie */
 @container main (min-width:880px){.s2-right{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+.rail-links{display:flex;flex-wrap:wrap;gap:8px}.rail-links .btn.tiny.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}

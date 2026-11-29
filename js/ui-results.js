@@ -27,11 +27,6 @@ function renderHero() {
 /* ---------- Krok 3 ---------- */
 function renderResults() {
   const { r, base, pvOnly, fin, s, comp, m, vd, e } = last, off = c.mode === 'off';
-  const toneCol = { good: '#fff', ok: '#fff', bad: '#fff' }[vd.tone];
-  $('verdict').className = 'verdict ' + vd.tone + ' reveal in';
-  $('verdict').innerHTML = `<div class="score">${ringSVG(vd.score / 100, '#fff', 'rgba(255,255,255,.28)', 9, 104)}<b>${vd.score}</b></div>
-    <div><div class="kicker" style="color:rgba(255,255,255,.8)">Werdykt</div><h3>${esc(vd.head)}</h3><p>${esc(vd.text)}</p></div>
-    <div class="vbtns"><a class="btn glass" href="#sim">▶ Zobacz symulację</a><a class="btn glass" href="#s4">Co poprawić →</a></div>`;
   const pb = fin.valid ? fin.payback : null, ct = cities.find(x => x.id === c.city);
   const rbar = (v, mx, col) => `<span class="rb"><span style="width:${mx > 0 ? Math.max(2, v / mx * 100) : 0}%;background:${col}"></span></span>`;
   $('printSummary').innerHTML = `

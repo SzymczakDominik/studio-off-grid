@@ -18,11 +18,10 @@ function handleNumberInput(el) {
 }
 
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-profile],[data-addon],[data-mode],[data-phases],[data-panel],[data-inv],[data-bat],[data-pc],[data-bc],[data-fix],[data-goto],#applyBest,.hcell,[data-day],[data-resetcustom],[data-newcustom],[data-remove],[data-editcustom]');
+  const t = e.target.closest('[data-profile],[data-mode],[data-phases],[data-panel],[data-inv],[data-bat],[data-pc],[data-bc],[data-fix],[data-goto],#applyBest,.hcell,[data-day],[data-resetcustom],[data-newcustom],[data-remove],[data-editcustom]');
   if (!t) return;
   const d = t.dataset;
   if (d.profile) return applyProfile(d.profile);
-  if (d.addon) return toggleAddon(d.addon);
   if (d.mode) return setMode(d.mode);
   if (d.phases) { c.housePhases = +d.phases; return schedule(); }
   if (d.panel) { c.panelId = d.panel; c.customPanel = null; c.series = 0; return schedule(); }

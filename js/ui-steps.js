@@ -12,7 +12,6 @@ const PROFILE_ICON = { flat: 'flat', house: 'house', heatpump: 'heatpump', heate
 
 function renderStep1() {
   $('profiles').innerHTML = Object.values(profiles).map(p => `<button type="button" class="profile" data-profile="${p.id}" aria-pressed="false"><span class="pic">${ICON[PROFILE_ICON[p.id]]}</span><b>${p.title}</b><small>${p.who}</small><em>ok. ${f(Math.round(profileKwh(p) / 50) * 50)} kWh/rok</em></button>`).join('');
-  $('addons').innerHTML = addons.map(a => `<button type="button" class="chip" data-addon="${a.key}" aria-pressed="false"><span class="ci" aria-hidden="true">${a.icon}</span><span>${a.title}<small>${a.hint}</small></span></button>`).join('');
   $('modes').innerHTML = `
     <button type="button" class="mode" data-mode="hybrid" aria-pressed="false"><span class="m-art"><svg viewBox="0 0 240 96" aria-hidden="true"><defs><linearGradient id="mg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26d7e5" stop-opacity=".22"/><stop offset="1" stop-color="#26d7e5" stop-opacity="0"/></linearGradient></defs><rect width="240" height="96" fill="url(#mg1)"/><path d="M0 82H240" stroke="#26d7e5" stroke-opacity=".35"/><g fill="none" stroke="#26d7e5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M52 22 42 82M52 22 62 82M45 62H59M48 44H56M34 34H70M40 28H64"/><path class="flowl" d="M70 38C104 46 126 44 154 54" stroke-dasharray="4 6"/><path d="M148 54l30-24 30 24M154 54v28h48V54M170 82V66h12v16"/><path d="M150 36l5 7-8 0 5 7" stroke="#7ad07a"/></g></svg></span><span class="m-t"><b>Hybryda — z siecią</b><span class="m-sub">Zostajesz przy sieci. Instalacja obniża rachunek.</span><ul class="m-list"><li>${ICON.ok}Sieć dobiera brakującą energię</li><li>${ICON.ok}Nadwyżek nie odsprzedajesz (zero-export)</li><li>${ICON.ok}Magazyn zmniejsza pobór z sieci</li></ul></span></button>
     <button type="button" class="mode" data-mode="off" aria-pressed="false"><span class="m-art"><svg viewBox="0 0 240 96" aria-hidden="true"><defs><linearGradient id="mg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd76a" stop-opacity=".22"/><stop offset="1" stop-color="#26d7e5" stop-opacity="0"/></linearGradient></defs><rect width="240" height="96" fill="url(#mg2)"/><path d="M0 82H240" stroke="#26d7e5" stroke-opacity=".35"/><g fill="none" stroke="#26d7e5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><g opacity=".4" stroke="#9fb3b6"><path d="M30 30 22 82M30 30 38 82M24 64H36M27 48H33M14 38H46"/></g><path d="M12 24 48 84" stroke="#e0584a" stroke-width="3"/><path d="M92 52l30-22 30 22M98 52v30h48V52M118 82V66h12v16"/><path d="M104 40l16-12 22 14-4 7-24-6z" fill="#26d7e5" fill-opacity=".25"/><path class="flowl" d="M150 70H178" stroke-dasharray="4 6"/><rect x="180" y="58" width="38" height="24" rx="5" stroke="#7ad07a"/><path d="M218 66v8" stroke="#7ad07a"/><path d="M196 62l-5 8h8l-5 8" stroke="#7ad07a"/><circle cx="208" cy="22" r="8" stroke="#ffd76a"/><path d="M208 6v4M208 34v4M192 22h4M220 22h4M197 11l3 3M219 33l3 3M219 11l-3 3M197 33l3-3" stroke="#ffd76a"/></g></svg></span><span class="m-t"><b>Pełny off-grid — bez sieci</b><span class="m-sub">Dom zasilasz sam, przez cały rok.</span><ul class="m-list"><li>${ICON.ok}Liczy się zima i moc chwilowa</li><li>${ICON.ok}Instalacja musi udźwignąć wszystko</li><li>${ICON.ok}Sieć nie jest zapasem</li></ul></span></button>`;
@@ -22,7 +21,6 @@ function renderStep1() {
 }
 function syncStep1() {
   document.querySelectorAll('[data-profile]').forEach(b => { const on = b.dataset.profile === c.profile; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-  document.querySelectorAll('[data-addon]').forEach(b => { const on = c.devices.some(d => d.key === b.dataset.addon); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   document.querySelectorAll('[data-mode]').forEach(b => { const on = b.dataset.mode === c.mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   document.querySelectorAll('#phasesSeg [data-phases]').forEach(b => b.classList.toggle('on', +b.dataset.phases === c.housePhases));
   if (document.activeElement !== $('citySel')) $('citySel').value = c.city;
@@ -46,11 +44,6 @@ function applyProfile(id) {
   if (id === 'cabin' && c.mode !== 'off') { c.mode = 'off'; ensureInverterForMode(); toast('Domek bez sieci: przełączyłem tryb na pełny off-grid i dobrałem pasujący falownik.'); }
   if (id !== 'cabin' && c.mode === 'off' && false) c.mode = 'hybrid';
   c.series = 0; syncStep1(); schedule();
-}
-function toggleAddon(key) {
-  const i = c.devices.findIndex(d => d.key === key);
-  if (i >= 0) c.devices.splice(i, 1); else c.devices.push(copy(presets[key]));
-  c.annualTarget = 0; schedule();
 }
 function setMode(m) {
   if (c.mode === m) return;
@@ -220,5 +213,5 @@ function renderRail() {
       <div class="rail-kpi"><span>${off ? 'Pokrycie godzin' : 'Zwrot'}</span><b>${off ? pct(m.served) : fin.valid && fin.payback !== null ? dec(fin.payback) + ' lat' : '—'}</b></div>
     </div>
     <div class="rail-sets">${dec(m.kwp)} kWp · ${dec(last.e.capacity)} kWh · ${f(fin.invest)} zł<br>${esc(getInv(c).name)}</div>
-    <a class="btn tiny" href="#s3" style="justify-self:start">Zobacz wynik →</a>`;
+    <div class="rail-links"><a class="btn tiny" href="#s3">Zobacz wynik →</a><a class="btn tiny ghost" href="#s4">Co poprawić →</a></div>`;
 }
