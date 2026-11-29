@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#eaf7f9">
 <meta name="description" content="Studio Off-Grid: dobierz fotowoltaikę, falownik i magazyn energii, sprawdź zgodność techniczną i policz oszczędność.">
 <title>Studio Off-Grid</title>
-<link rel="stylesheet" href="css/app.css?v=202611272131">
+<link rel="stylesheet" href="css/app.css?v=202611291221">
 </head>
 <body>
 <a class="skip" href="#s1">Przejdź do konfiguratora</a>
@@ -188,15 +188,18 @@
           <div class="card comp-group" id="gPanels">
             <div class="cg-head"><h3><i class="ico" data-ico="panel"></i>Panele fotowoltaiczne</h3><div class="stepper-num" id="panelCount"></div></div>
             <div class="optgrid" id="panelOpts"></div>
+            <div class="custom-edit" id="ce-panel"></div>
             <div class="layout-row"><label for="layoutSel">Układ łańcuchów (stringów)</label><select id="layoutSel"></select><span class="hint" id="layoutInfo"></span></div>
           </div>
           <div class="card comp-group" id="gInv">
             <div class="cg-head"><h3><i class="ico" data-ico="inv"></i>Falownik</h3><button class="btn tiny" id="autoPick" type="button">Podpowiedz zestaw ✦</button></div>
             <div class="optgrid" id="invOpts"></div>
+            <div class="custom-edit" id="ce-inv"></div>
           </div>
           <div class="card comp-group" id="gBat">
             <div class="cg-head"><h3><i class="ico" data-ico="bat"></i>Magazyn energii</h3><div class="stepper-num" id="batCount"></div></div>
             <div class="optgrid" id="batOpts"></div>
+            <div class="custom-edit" id="ce-bat"></div>
             <div class="packinfo" id="packInfo"></div>
           </div>
         </div>
@@ -344,16 +347,16 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="print-only" id="printSummary"></div>
 
-<script src="js/engine.js?v=202611272131"></script>
-<script src="js/catalog.js?v=202611272131"></script>
-<script src="js/compat.js?v=202611272131"></script>
-<script src="js/insights.js?v=202611272131"></script>
-<script src="js/fx.js?v=202611272131"></script>
-<script src="js/sim.js?v=202611272131"></script>
-<script src="js/ui-core.js?v=202611272131"></script>
-<script src="js/ui-steps.js?v=202611272131"></script>
-<script src="js/ui-results.js?v=202611272131"></script>
-<script src="js/cloud.js?v=202611272131"></script>
-<script src="js/boot.js?v=202611272131"></script>
+<script src="js/engine.js?v=202611291221"></script>
+<script src="js/catalog.js?v=202611291221"></script>
+<script src="js/compat.js?v=202611291221"></script>
+<script src="js/insights.js?v=202611291221"></script>
+<script src="js/fx.js?v=202611291221"></script>
+<script src="js/sim.js?v=202611291221"></script>
+<script src="js/ui-core.js?v=202611291221"></script>
+<script src="js/ui-steps.js?v=202611291221"></script>
+<script src="js/ui-results.js?v=202611291221"></script>
+<script src="js/cloud.js?v=202611291221"></script>
+<script src="js/boot.js?v=202611291221"></script>
 </body>
 </html>

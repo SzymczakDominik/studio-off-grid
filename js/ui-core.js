@@ -158,14 +158,19 @@ function renderDevices() {
   const sd = (d, i, k, label, opts) => `<div class="field"><label for="d-${i}-${k}">${label}</label><select id="d-${i}-${k}" data-i="${i}" data-d="${k}">${opts.map(([v, t]) => `<option value="${v}" ${d[k] === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>`;
   $('devices').innerHTML = c.devices.map((d, i) => `<div class="device"><div class="device-head"><input aria-label="Nazwa urządzenia ${i + 1}" data-i="${i}" data-d="name" value="${esc(d.name)}"><button aria-label="Usuń urządzenie ${i + 1}" data-remove="${i}" type="button">×</button></div><div class="fields">${fd(d, i, 'w', 'Moc średnia (W)', 0, 100000, 1)}${fd(d, i, 'hours', 'Czas (h/dzień)', 0, 24, .25)}${fd(d, i, 'start', 'Start (h)', 0, 23, 1)}${fd(d, i, 'surge', 'Krotność prądu rozruchu', 1, 10, .5)}${sd(d, i, 'days', 'Dni', [['all', 'Codziennie'], ['work', 'Robocze'], ['weekend', 'Weekend']])}${sd(d, i, 'season', 'Sezon', [['all', 'Cały rok'], ['winter', 'Paź–mar'], ['summer', 'Kwi–wrz']])}</div><div class="device-total" id="dt-${i}"></div></div>`).join('');
 }
-function renderCustom() {
-  const blocks = [['panel', 'Panel'], ['inv', 'Falownik'], ['bat', 'Magazyn']].map(([t, label]) => {
+function customSig() { return [!!c.customPanel, !!c.customInv, !!c.customBat].join(); }
+function renderCustom(force) {
+  if (!force && document.activeElement && document.activeElement.closest && document.activeElement.closest('.custom-edit')) return;
+  [['panel', 'panelu'], ['inv', 'falownika'], ['bat', 'magazynu']].forEach(([t, label]) => {
+    const host = document.getElementById('ce-' + t); if (!host) return;
     const spec = CUSTOM_SPECS[t], cur = spec.get(c), isCustom = !!c[spec.key];
+    if (!isCustom) { host.innerHTML = ''; return; }
     const nums = spec.nums.map(([k, l]) => `<div class="field"><label for="cu-${t}-${k}">${l}</label><input id="cu-${t}-${k}" type="number" step="any" data-custom="${t}" data-p="${k}" value="${cur[k]}"></div>`).join('');
     const sels = spec.sels.map(([k, l, opts]) => `<div class="field"><label for="cu-${t}-${k}">${l}</label><select id="cu-${t}-${k}" data-custom="${t}" data-p="${k}" data-sel="1">${opts.map(([v, tx]) => `<option value="${v}" ${String(cur[k]) === String(v) ? 'selected' : ''}>${tx}</option>`).join('')}</select></div>`).join('');
-    return `<details class="custom-block" id="cb-${t}" ${isCustom ? 'open' : ''}><summary>${label}: <span class="cn">${esc(cur.name)}</span>${isCustom ? ' <span class="badge warn">własne parametry</span>' : ''}</summary><div class="fields" style="margin-top:10px">${nums}${sels}</div>${isCustom ? `<div class="row"><button class="btn tiny" type="button" data-resetcustom="${t}">Przywróć wartości z katalogu</button></div>` : ''}</details>`;
+    host.innerHTML = `<details class="custom-block inline" id="cb-${t}" open><summary>Parametry własnego ${label}: <span class="cn">${esc(cur.name)}</span></summary><p class="hint">Wpisz wartości z karty katalogowej — zgodność i wyniki przeliczają się na bieżąco.</p><div class="fields">${nums}${sels}</div><div class="row"><button class="btn tiny" type="button" data-resetcustom="${t}">Wróć do katalogu</button></div></details>`;
   });
-  $('customParams').innerHTML = blocks.join('');
+  const cp = document.getElementById('customParams');
+  if (cp) cp.innerHTML = '<p class="hint">Własny panel, falownik lub magazyn dodasz w kroku „Sprzęt” — wybierz kafelek „＋ Własny…” i wpisz parametry od razu pod nim.</p><button class="btn tiny" type="button" data-goto="s2">Przejdź do wyboru sprzętu →</button>';
 }
 
 /* ---------- Dane pogodowe ---------- */

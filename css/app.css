@@ -648,3 +648,10 @@ html,body{overflow-x:hidden;max-width:100%}
   .stepper li i{width:26px;height:26px;font-size:13px}
   .stepper li span{font-size:11.5px;overflow:hidden;text-overflow:ellipsis;max-width:100%;white-space:nowrap}
 }
+.opt.new-custom{border-style:dashed;border-color:var(--teal);background:transparent;min-height:0}
+.opt.new-custom b{color:var(--teal-d)}
+.opt.new-custom:hover{background:rgba(38,215,229,.1)}
+.custom-edit:empty{display:none}
+.custom-block.inline{margin-top:14px;border:1.5px dashed var(--teal);border-radius:14px;padding:12px 14px;background:linear-gradient(180deg,#f2fcfd,#fff)}
+.custom-block.inline summary{cursor:pointer;font-weight:800}
+.custom-block.inline .fields{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
