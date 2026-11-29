@@ -170,9 +170,10 @@ const Sim = (() => {
     if (unmet > .02) items.push(['Brak prądu', f(unmet) + ' kWh']);
     const dir = sum('direct'), dis = sum('discharge'), gH = Math.max(0, gT - sum('chargeGrid')), srcT = dir + dis + gH + unmet;
     const chg = sum('chargePV'), pvTot = dir + chg + spill;
-    const seg = (items2, tot) => tot > 0.01 ? items2.map(([n, v, col]) => v > 0.005 ? `<span style="flex:${v};background:${col}" title="${n}: ${f(v)} kWh"><i>${v / tot > .13 ? n + ' ' + Math.round(v / tot * 100) + '%' : ''}</i></span>` : '').join('') : '';
-    const bars = `<div><div><small>Skąd energia dla domu</small><div class="dbar">${seg([['Panele', dir, '#26d7e5'], ['Magazyn', dis, '#7ad07a'], ['Sieć', gH, '#f0a63b'], ['Brak', unmet, '#e0584a']], srcT)}</div></div>
-      <div><small>Dokąd trafia produkcja paneli</small><div class="dbar">${seg([['Dom', dir, '#26d7e5'], ['Magazyn', chg, '#7ad07a'], ['Zmarnowane', spill, '#e0584a']], pvTot) || '<span style="flex:1;background:rgba(21,21,21,.09)"><i>brak produkcji</i></span>'}</div></div></div>`;
+    const leg = (items2, tot) => tot > 0.01 ? `<span class="dleg">${items2.filter(x => x[1] > 0.005).map(x => `<span><i style="background:${x[2]}"></i>${x[0]}</span>`).join('')}</span>` : '';
+    const seg = (items2, tot) => tot > 0.01 ? items2.map(([n, v, col]) => v > 0.005 ? `<span style="flex:${v};background:${col}" title="${n}: ${f(v)} kWh"><i>${v / tot > .24 ? n + ' ' + Math.round(v / tot * 100) + '%' : v / tot > .07 ? Math.round(v / tot * 100) + '%' : ''}</i></span>` : '').join('') : '';
+    const bars = `<div><div><small class="dh">Skąd energia dla domu${leg([['Panele', dir, '#26d7e5'], ['Magazyn', dis, '#7ad07a'], ['Sieć', gH, '#f0a63b'], ['Brak', unmet, '#e0584a']], srcT)}</small><div class="dbar">${seg([['Panele', dir, '#26d7e5'], ['Magazyn', dis, '#7ad07a'], ['Sieć', gH, '#f0a63b'], ['Brak', unmet, '#e0584a']], srcT)}</div></div>
+      <div><small class="dh">Dokąd trafia produkcja paneli${leg([['Dom', dir, '#26d7e5'], ['Magazyn', chg, '#7ad07a'], ['Zmarnowane', spill, '#e0584a']], pvTot)}</small><div class="dbar">${seg([['Dom', dir, '#26d7e5'], ['Magazyn', chg, '#7ad07a'], ['Zmarnowane', spill, '#e0584a']], pvTot) || '<span style="flex:1;background:rgba(21,21,21,.09)"><i>brak produkcji</i></span>'}</div></div></div>`;
     const bal = $('dayBal'); if (bal) bal.innerHTML = bars.replace(/^<div>/, '').replace(/<\/div>$/, '');
     el.innerHTML = items.map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('');
   }
@@ -185,9 +186,10 @@ const Sim = (() => {
     if (rows.length && visible) { drawFrame(); Scene.composite(now, !REDUCED); }
     raf = requestAnimationFrame(frame);
   }
+  const PLAY_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" style="display:block;margin-left:2px"><path d="M7.2 4.6a1 1 0 0 1 1.5-.86l11 6.9a1 1 0 0 1 0 1.72l-11 6.9a1 1 0 0 1-1.5-.86z"/></svg>', PAUSE_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" style="display:block"><rect x="6" y="4.5" width="4.2" height="15" rx="1.3"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.3"/></svg>';
   function play(on) {
     playing = on === undefined ? !playing : on;
-    const b = $('play'); if (b) { b.classList.toggle('playing', playing); $('playIco').textContent = playing ? '❚❚' : '▶'; }
+    const b = $('play'); if (b) { b.classList.toggle('playing', playing); $('playIco').innerHTML = playing ? PAUSE_SVG : PLAY_SVG; }
   }
   function init() {
     $('play').addEventListener('click', () => play());
@@ -201,6 +203,7 @@ const Sim = (() => {
     tlsvg.addEventListener('pointerdown', e => { dragging = true; tlsvg.setPointerCapture(e.pointerId); if (REDUCED) fromEvt(e); else seek = { from: P, to: toP(e), t0: performance.now() }; });
     tlsvg.addEventListener('pointermove', e => { if (dragging) fromEvt(e); });
     tlsvg.addEventListener('pointerup', () => { dragging = false; });
+    if ('ResizeObserver' in window) { let ts = 0, tw = 0, th = 0; new ResizeObserver(() => { const w = tlsvg.clientWidth, h = tlsvg.clientHeight; if (w === tw && h === th) return; tw = w; th = h; cancelAnimationFrame(ts); ts = requestAnimationFrame(refit); }).observe(tlsvg); }
     if (REDUCED) playing = false;
     lastT = performance.now(); raf = requestAnimationFrame(frame);
     if ('IntersectionObserver' in window) new IntersectionObserver(es => { visible = es[0].isIntersecting; lastKey = ''; }).observe($('scene'));
