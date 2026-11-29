@@ -154,7 +154,9 @@ function effective(c) {
     /* ręczne ceny dotyczą zestawu z chwili wpisania (costRef) — skalujemy je proporcjonalnie do liczby paneli i modułów */
     const rc = { ...c, panels: c.costRef.panels, batCount: c.costRef.bat, series: 0 }, ru = batteryUsable(rc), a1 = autoCosts(rc, p, inv, bat, ru.pk, ru);
     /* ceny jednostkowe z chwili wpisania ręcznych kosztów: zmiana ceny panelu/falownika/magazynu dolicza się dokładnie o różnicę */
-    const rp = c.costRef.price || {}, a0 = autoCosts(rc, { ...p, price: rp.panel ?? p.price }, { ...inv, price: rp.inv ?? inv.price }, { ...bat, price: rp.bat ?? bat.price }, ru.pk, ru);
+    const rp = c.costRef.price || {}, cat = (list, id, cur) => { const x = list.find(i => i.id === id); return x ? x.price : cur; };
+    /* stare zapisy bez cen odniesienia: bazą jest cena wybranego modelu z katalogu (własne parametry liczą się jako zmiana względem niego) */
+    const a0 = autoCosts(rc, { ...p, price: rp.panel ?? cat(catalog.panels, c.panelId, p.price) }, { ...inv, price: rp.inv ?? cat(catalog.inverters, c.invId, inv.price) }, { ...bat, price: rp.bat ?? cat(catalog.batteries, c.batId, bat.price) }, ru.pk, ru);
     const sc = (man, x0, x1, d) => (x0 > 0 ? man * x1 / x0 : x1) + d;
     e.pvCost = sc(c.pvCost, a1.pvCost, ac.pvCost, a1.pvCost - a0.pvCost); e.batCost = sc(c.batCost, a1.batCost, ac.batCost, a1.batCost - a0.batCost); e.otherCost = sc(c.otherCost, a1.otherCost, ac.otherCost, 0);
     e.replaceCost = a1.batCost > 0 ? c.replaceCost * ac.batCost / a1.batCost : ac.replaceCost;
