@@ -13,8 +13,8 @@ const PROFILE_ICON = { flat: 'flat', house: 'house', heatpump: 'heatpump', heate
 function renderStep1() {
   $('profiles').innerHTML = Object.values(profiles).map(p => `<button type="button" class="profile" data-profile="${p.id}" aria-pressed="false"><span class="pic">${ICON[PROFILE_ICON[p.id]]}</span><b>${p.title}</b><small>${p.who}</small><em>ok. ${f(Math.round(profileKwh(p) / 50) * 50)} kWh/rok</em></button>`).join('');
   $('modes').innerHTML = `
-    <button type="button" class="mode" data-mode="hybrid" aria-pressed="false"><span class="m-art"><svg viewBox="0 0 240 96" aria-hidden="true"><defs><linearGradient id="mg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26d7e5" stop-opacity=".22"/><stop offset="1" stop-color="#26d7e5" stop-opacity="0"/></linearGradient></defs><rect width="240" height="96" fill="url(#mg1)"/><path d="M0 82H240" stroke="#26d7e5" stroke-opacity=".35"/><g fill="none" stroke="#26d7e5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M52 22 42 82M52 22 62 82M45 62H59M48 44H56M34 34H70M40 28H64"/><path class="flowl" d="M70 38C104 46 126 44 154 54" stroke-dasharray="4 6"/><path d="M148 54l30-24 30 24M154 54v28h48V54M170 82V66h12v16"/><path d="M150 36l5 7-8 0 5 7" stroke="#7ad07a"/></g></svg></span><span class="m-t"><b>Hybryda — z siecią</b><span class="m-sub">Zostajesz przy sieci. Instalacja obniża rachunek.</span><ul class="m-list"><li>${ICON.ok}Sieć dobiera brakującą energię</li><li>${ICON.ok}Nadwyżek nie odsprzedajesz (zero-export)</li><li>${ICON.ok}Magazyn zmniejsza pobór z sieci</li></ul></span></button>
-    <button type="button" class="mode" data-mode="off" aria-pressed="false"><span class="m-art"><svg viewBox="0 0 240 96" aria-hidden="true"><defs><linearGradient id="mg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd76a" stop-opacity=".22"/><stop offset="1" stop-color="#26d7e5" stop-opacity="0"/></linearGradient></defs><rect width="240" height="96" fill="url(#mg2)"/><path d="M0 82H240" stroke="#26d7e5" stroke-opacity=".35"/><g fill="none" stroke="#26d7e5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><g opacity=".4" stroke="#9fb3b6"><path d="M30 30 22 82M30 30 38 82M24 64H36M27 48H33M14 38H46"/></g><path d="M12 24 48 84" stroke="#e0584a" stroke-width="3"/><path d="M92 52l30-22 30 22M98 52v30h48V52M118 82V66h12v16"/><path d="M104 40l16-12 22 14-4 7-24-6z" fill="#26d7e5" fill-opacity=".25"/><path class="flowl" d="M150 70H178" stroke-dasharray="4 6"/><rect x="180" y="58" width="38" height="24" rx="5" stroke="#7ad07a"/><path d="M218 66v8" stroke="#7ad07a"/><path d="M196 62l-5 8h8l-5 8" stroke="#7ad07a"/><circle cx="208" cy="22" r="8" stroke="#ffd76a"/><path d="M208 6v4M208 34v4M192 22h4M220 22h4M197 11l3 3M219 33l3 3M219 11l-3 3M197 33l3-3" stroke="#ffd76a"/></g></svg></span><span class="m-t"><b>Pełny off-grid — bez sieci</b><span class="m-sub">Dom zasilasz sam, przez cały rok.</span><ul class="m-list"><li>${ICON.ok}Liczy się zima i moc chwilowa</li><li>${ICON.ok}Instalacja musi udźwignąć wszystko</li><li>${ICON.ok}Sieć nie jest zapasem</li></ul></span></button>`;
+    <button type="button" class="mode" data-mode="hybrid" aria-pressed="false"><span class="m-art">${InstallationArt.scene('hybrid')}</span><span class="m-t"><b>Hybryda — z siecią</b><span class="m-sub">Zostajesz przy sieci. Instalacja obniża rachunek.</span><ul class="m-list"><li>${ICON.ok}Sieć dobiera brakującą energię</li><li>${ICON.ok}Nadwyżek nie odsprzedajesz (zero-export)</li><li>${ICON.ok}Magazyn zmniejsza pobór z sieci</li></ul></span></button>
+    <button type="button" class="mode" data-mode="off" aria-pressed="false"><span class="m-art">${InstallationArt.scene('off')}</span><span class="m-t"><b>Pełny off-grid — bez sieci</b><span class="m-sub">Dom zasilasz sam, przez cały rok.</span><ul class="m-list"><li>${ICON.ok}Liczy się zima i moc chwilowa</li><li>${ICON.ok}Instalacja musi udźwignąć wszystko</li><li>${ICON.ok}Sieć nie jest zapasem</li></ul></span></button>`;
   $('citySel').innerHTML = [...cities].sort((a, b) => a.name.localeCompare(b.name, 'pl')).map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('');
   $('tariffSimple').innerHTML = ['tariff', 'flat', 'cheap', 'peak', 'mid', 'fixed'].map(k => fieldHTML(schema.tariffFields.find(s => s[0] === k), 's')).join('');
   tariffVisibility();
@@ -170,40 +170,55 @@ function renderCompat() {
 function groupLevel(comp, group) { let w = 'ok'; for (const i of comp.items) if (i.group === group && LEVEL[i.level] > LEVEL[w] && i.level !== 'info') w = i.level; return w; }
 function renderWiring() {
   if (!last) return;
-  const comp = last.comp, inv = getInv(c), bat = getBat(c), p = getPanel(c), arr = comp.arr, col = l => ({ ok: '#34b67a', warn: '#f0a63b', err: '#e0584a' }[l] || '#34b67a');
-  const lvPV = groupLevel(comp, 'Panele'), lvInv = groupLevel(comp, 'Falownik'), lvBat = groupLevel(comp, 'Magazyn'), lvDom = groupLevel(comp, 'Dom');
-  const m = Math.max(1, inv.mppt), strings = [];
-  arr.mppts.forEach((x, mi) => x.strings.forEach(len => strings.push({ len, mi })));
-  const shown = strings.slice(0, 5), rowH = Math.min(58, 250 / Math.max(1, shown.length)), y0 = 20;
-  let out = `<defs><marker id="wa" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#7a9499"/></marker></defs>`;
-  const mpptY = i => 70 + i * (180 / Math.max(1, m)) + (90 / Math.max(1, m)) - 28;
-  shown.forEach((s, i) => {
-    const y = y0 + i * rowH + 12, n = Math.min(s.len, 7);
-    out += `<g><rect x="6" y="${y - 8}" width="${Math.min(190, n * 24 + 14)}" height="34" rx="7" fill="#f4fbfc" stroke="${col(lvPV)}" stroke-width="1.6"/>`;
-    for (let k = 0; k < n; k++) out += `<rect x="${12 + k * 24}" y="${y - 2}" width="20" height="22" rx="2.500" fill="#0d3a50" stroke="#26d7e5" stroke-width="1"/><path d="M${12 + k * 24} ${y + 9}h20M${12 + k * 24 + 10} ${y - 2}v22" stroke="#26d7e5" stroke-width=".5" opacity=".7"/>`;
-    if (s.len > n) out += `<text x="${14 + n * 24}" y="${y + 14}" font-size="11" fill="#566b70">+${s.len - n}</text>`;
-    out += `<text x="8" y="${y + 38}" font-size="10.500" fill="#566b70">łańcuch ${i + 1}: ${s.len} paneli</text></g>`;
-    const my = mpptY(s.mi) + 28;
-    out += `<path d="M${Math.min(196, n * 24 + 20)} ${y + 9} C 215 ${y + 9} 215 ${my} 250 ${my}" fill="none" stroke="#7a9499" stroke-width="1.8" marker-end="url(#wa)"/>`;
-  });
-  if (strings.length > shown.length) out += `<text x="8" y="${y0 + shown.length * rowH + 14}" font-size="11" fill="#566b70">… i ${strings.length - shown.length} kolejne</text>`;
-  /* falownik */
-  out += `<rect x="250" y="50" width="150" height="220" rx="16" fill="#0f2a30" stroke="${col(lvInv)}" stroke-width="3"/><text x="325" y="42" text-anchor="middle" font-size="12" font-weight="800" fill="#0d5963" letter-spacing="1.500">FALOWNIK ${inv.acKw} kW</text>`;
-  for (let i = 0; i < m; i++) {
-    const x = arr.mppts[i], used = x && x.strings.length, L = used ? x.strings[0] : 0, v = used ? stringVolts(p, L, c.tMin) : null;
-    out += `<rect x="262" y="${mpptY(i)}" width="126" height="56" rx="8" fill="${used ? '#16424b' : '#12323a'}" stroke="${used ? col(lvPV) : '#2d5560'}" stroke-width="1.500" ${used ? '' : 'stroke-dasharray="4 3"'}/><text x="270" y="${mpptY(i) + 17}" font-size="11.500" font-weight="800" fill="#7ff0f8">MPPT ${i + 1}</text>`;
-    out += used ? `<text x="270" y="${mpptY(i) + 33}" font-size="10.500" fill="#d3ecef">${x.strings.length}× łańcuch po ${L} paneli</text><text x="270" y="${mpptY(i) + 47}" font-size="10.500" fill="#d3ecef">${f(v.vocCold)} V zimą · ${dec(x.strings.length * p.isc)} A</text>` : `<text x="270" y="${mpptY(i) + 36}" font-size="10.500" fill="#7da0a6">wolne wejście</text>`;
-  }
-  out += `<text x="325" y="262" text-anchor="middle" font-size="10.500" fill="#9fc3c8">${inv.phases}-fazowy · ${inv.type === 'offgrid' ? 'off-grid' : inv.type === 'ongrid' ? 'sieciowy' : 'hybrydowy'}</text>`;
-  /* magazyn */
-  const hasBat = batteryPack(c, inv, bat).n > 0;
-  out += `<g opacity="${hasBat ? 1 : .45}"><rect x="275" y="290" width="100" height="34" rx="8" fill="#f4fbfc" stroke="${hasBat ? col(lvBat) : '#9fb3b6'}" stroke-width="2.200"/><text x="325" y="311" text-anchor="middle" font-size="12" font-weight="800" fill="#151515">${hasBat ? dec(batteryPack(c, inv, bat).kwh) + ' kWh · ' + bat.kind : 'brak magazynu'}</text></g>`;
-  out += `<path d="M325 272 V288" stroke="#7a9499" stroke-width="2" ${hasBat ? '' : 'stroke-dasharray="3 3"'}/>`;
-  /* dom + sieć */
-  out += `<path d="M400 120 H452" fill="none" stroke="#7a9499" stroke-width="1.800" marker-end="url(#wa)"/><rect x="452" y="88" width="62" height="64" rx="10" fill="#f4fbfc" stroke="${col(lvDom)}" stroke-width="2"/><path d="M462 124l21-17 21 17v20h-42z" fill="none" stroke="#151515" stroke-width="2" stroke-linejoin="round"/><text x="483" y="165" text-anchor="middle" font-size="11" font-weight="800" fill="#566b70">DOM</text>`;
-  const off = c.mode === 'off';
-  out += `<path d="M400 205 H452" fill="none" stroke="#7a9499" stroke-width="1.800" ${off ? 'stroke-dasharray="3 4"' : 'marker-end="url(#wa)"'}/><g opacity="${off ? .45 : 1}"><rect x="452" y="180" width="62" height="56" rx="10" fill="#f4fbfc" stroke="#9fb3b6" stroke-width="2"/><path d="M483 190v36M474 226l9-36 9 36M468 200h30M471 212h24" fill="none" stroke="#151515" stroke-width="1.800"/></g><text x="483" y="252" text-anchor="middle" font-size="11" font-weight="800" fill="#566b70">${off ? 'BRAK SIECI' : 'SIEĆ'}</text>`;
-  $('wiring').innerHTML = out;
+  const { comp } = last;
+  const inv = getInv(c), panel = getPanel(c), pack = batteryPack(c, inv, getBat(c));
+  const { arr } = comp;
+  const level = name => groupLevel(comp, name);
+  const status = { ok: ['✓', 'zgodne'], warn: ['!', 'uwaga'], err: ['×', 'błąd'] };
+  const mark = group => {
+    const lv = level(group), [sign, word] = status[lv];
+    return `<span class="wire-status ws-${lv}" role="img" aria-label="${word}" title="${word}">${sign}</span>`;
+  };
+  const icon = InstallationArt.icon;
+  const activeInputs = inv.mppt > 0 ? arr.mppts : [];
+  const panelCount = new Intl.PluralRules('pl');
+  const panelNoun = { one: 'panel', few: 'panele', many: 'paneli', other: 'panelu' };
+  let assigned = 0;
+  const inputs = activeInputs.map((input, i) => {
+    const lengths = input.strings;
+    if (!lengths.length) {
+      return `<div class="wire-row idle"><div class="wire-channel"><strong>MPPT ${i + 1}</strong><small>Wolne wejście</small></div></div>`;
+    }
+    const rows = lengths.map(len => {
+      assigned++;
+      return `<div class="wire-string"><b>Łańcuch ${assigned}</b><small>${f(len)} ${panelNoun[panelCount.select(len)]}</small></div>`;
+    }).join('');
+    const voltages = lengths.map(n => stringVolts(panel, n, c.tMin).vocCold);
+    const low = Math.min(...voltages), high = Math.max(...voltages);
+    const voltage = low === high ? f(high) : f(low) + '–' + f(high);
+    return `<div class="wire-row">
+      <div class="wire-pv">${icon('pv')}<div>${rows}</div>${mark('Panele')}</div>
+      <div class="wire-link" aria-hidden="true"></div>
+      <div class="wire-channel"><strong>MPPT ${i + 1}</strong><small>Voc zimą · ${voltage} V</small><small>Isc · ${dec(lengths.length * panel.isc)} A</small></div>
+    </div>`;
+  }).join('');
+  const missing = arr.strings.length - assigned;
+  const issue = missing ? `<p class="wire-issue"><b>!</b> Łańcuchy bez przypisanego wejścia: ${f(missing)}</p>` : '';
+  const kind = { offgrid: 'Off-grid', ongrid: 'Sieciowy', hybrid: 'Hybrydowy' }[inv.type] || 'Hybrydowy';
+  const device = (model, title, detail, connected, group) =>
+    `<div class="wire-device ${connected ? 'connected' : 'disconnected'}">${icon(model)}
+      ${connected && group ? mark(group) : ''}<b>${title}</b><small>${detail}</small></div>`;
+  const grid = c.mode !== 'off';
+  const outputs = [
+    device('battery', 'Magazyn', pack.n ? dec(pack.kwh) + ' kWh · ' + esc(pack.kind) : 'Brak magazynu', pack.n > 0, 'Magazyn'),
+    device('house', 'Dom', f(c.housePhases) + (c.housePhases === 1 ? ' faza' : ' fazy'), true, 'Dom'),
+    device('grid', 'Sieć', grid ? 'Przyłączona' : 'Odłączona', grid)
+  ];
+  $('wiring').innerHTML = issue + `<div class="wire-board">
+    <div class="wire-inputs">${inputs}</div>
+    <div class="wire-hub">${icon('inverter')}<div><strong>Falownik <em>${esc(String(inv.acKw).replace('.', ','))} kW</em></strong><small>${kind} · ${inv.phases}-fazowy</small></div>${mark('Falownik')}</div>
+    <div class="wire-outputs">${outputs.join('')}</div>
+  </div>`;
 }
 
 /* ---------- Panel boczny (podsumowanie na żywo) ---------- */
