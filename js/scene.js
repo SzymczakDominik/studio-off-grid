@@ -222,14 +222,14 @@ const Scene = (() => {
   /* ---------- API ---------- */
   function mount(cv) {
     canvas = cv; cx = cv.getContext('2d');
-    back = document.createElement('canvas'); bx = back.getContext('2d');
+    if (!back) { back = document.createElement('canvas'); bx = back.getContext('2d'); }
   }
   function resize() {
     if (!canvas) return false;
     const b = canvas.getBoundingClientRect(), ratio = Math.min(2, window.devicePixelRatio || 1);
     const w = Math.round(b.width * ratio), h = Math.round(b.height * ratio);
     if (!w || !h) return false;
-    if (canvas.width !== w || canvas.height !== h) { canvas.width = back.width = w; canvas.height = back.height = h; return true; }
+    if (canvas.width !== w || canvas.height !== h || back.width !== w || back.height !== h) { canvas.width = back.width = w; canvas.height = back.height = h; return true; }
     return false;
   }
   /* s: {hour, sr, ss, cloud, pv, kwp, house, lit, toHouse, grid, net, soc, off, hasBat} */

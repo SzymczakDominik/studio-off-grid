@@ -807,7 +807,7 @@ h4 .hint{display:block;font-weight:500;text-transform:none;letter-spacing:0;marg
 .sc-time{display:grid;gap:3px;max-width:none;width:max-content;padding:8px 14px}
 .sc-row{display:flex;align-items:baseline;gap:10px}
 .sc-chip{flex-basis:auto}
-@container main (min-width:1000px){.sim-grid{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}}
+@container main (min-width:920px){.sim-grid{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}}
 @media (max-width:640px){.sc-row{gap:6px}}
 .sc-wx{flex-direction:row;align-items:center;gap:8px;padding:6px 12px}
 .sc-wx small{color:var(--muted)}
@@ -818,3 +818,23 @@ h4 .hint{display:block;font-weight:500;text-transform:none;letter-spacing:0;marg
   .scene-narr{font-size:14px}
 }
 @media (max-width:640px){.rail-links .btn.ghost{display:none}}
+
+/* ===== Symulacja mieści się w ekranie (szeroki układ) ===== */
+@container main (min-width:920px){
+  .sim-grid{grid-template-columns:min(62%,calc((100vh - 470px)*2.343)) minmax(0,1fr);align-items:stretch}
+  .sim-grid{--sw:max(560px,calc((100vh - 470px)*2.343))}
+  .sim-grid{grid-template-columns:min(62%,var(--sw)) minmax(0,1fr)}
+  .sim-right{height:0;min-height:100%;display:flex;flex-direction:column;gap:10px}
+  .sim-right .tl-card{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px 14px}
+  .sim-right .timeline-wrap{flex:1;min-height:0;display:flex;flex-direction:column;padding:0}
+  .sim-right #timeline{flex:1;height:0;min-height:130px;width:100%}
+  .sim-right .tl-title small,.sim-right .tl-legend{display:none}
+  .sim-right .tl-read{margin:4px 0 0;padding:5px 10px;min-height:0}
+  .sim-right>.dbal{flex:none}
+  .sim-left .daystats{grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px;margin-top:8px}
+  .sim-left .daystats>div{padding:6px 9px}.sim-left .daystats small{font-size:11px}.sim-left .daystats b{font-size:15.5px}
+}
+@container main (max-width:919px){
+  .sim-left{width:min(100%,max(520px,calc((100vh - 430px)*2.343)));margin-inline:auto}
+  .sim-right #timeline{min-height:200px}
+}
