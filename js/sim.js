@@ -144,11 +144,11 @@ const Sim = (() => {
     const pts = k => rows.map((r, i) => `${cx(i).toFixed(1)},${Y(r[k]).toFixed(1)}`);
     out += `<polygon points="${cx(0)},${tl.y1} ${pts('pv').join(' ')} ${cx(n - 1)},${tl.y1}" fill="rgba(38,215,229,.3)"/><polyline points="${pts('pv').join(' ')}" fill="none" stroke="#26d7e5" stroke-width="2.6" stroke-linejoin="round"/>`;
     out += `<polyline points="${pts('grid').join(' ')}" fill="none" stroke="#f0a63b" stroke-width="2.2" stroke-linejoin="round"/>`;
-    out += `<polyline points="${pts('house').join(' ')}" fill="none" stroke="#151515" stroke-width="2.4" stroke-linejoin="round"/>`;
+    out += `<polyline points="${pts('house').join(' ')}" fill="none" stroke="#2a5d6b" stroke-width="2.4" stroke-linejoin="round"/>`;
     if (hasBat) out += `<polyline points="${rows.map((r, i) => `${cx(i).toFixed(1)},${(tl.y1 - (tl.y1 - tl.y0) * clamp(r.socPct, 0, 100) / 100).toFixed(1)}`).join(' ')}" fill="none" stroke="#7ad07a" stroke-width="2.2" stroke-dasharray="6 4"/>`;
     rows.forEach((r, i) => { if (r.unmet > .02) out += `<rect x="${X(i)}" y="${tl.y0}" width="${X(i + 1) - X(i)}" height="${tl.y1 - tl.y0}" fill="rgba(224,88,74,.22)"/>`; });
     for (let i = 0; i < n; i += 3) out += `<text x="${X(i)}" y="${tl.y1 + 20}" text-anchor="middle" font-size="12" fill="#5a747d">${String(rows[i].h).padStart(2, '0')}:00</text>`;
-    out += `<g id="head"><line id="headL" x1="0" x2="0" y1="${tl.y0 - 4}" y2="${tl.y1 + 4}" stroke="#151515" stroke-width="2"/><circle id="headC" cx="0" cy="${tl.y0 - 4}" r="6" fill="#26d7e5" stroke="#fff" stroke-width="2"/></g>`;
+    out += `<g id="head"><line id="headL" x1="0" x2="0" y1="${tl.y0 - 4}" y2="${tl.y1 + 4}" stroke="#2a5d6b" stroke-width="2"/><circle id="headC" cx="0" cy="${tl.y0 - 4}" r="6" fill="#26d7e5" stroke="#fff" stroke-width="2"/></g>`;
     svg.innerHTML = out; refs.headL = svg.querySelector('#headL'); refs.headC = svg.querySelector('#headC');
   }
   function moveHead(v) {
