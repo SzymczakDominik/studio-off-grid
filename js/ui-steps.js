@@ -91,12 +91,12 @@ const fitIcon = { ok: ICON.ok, warn: ICON.warn, err: ICON.bad };
 const fitHTML = ft => `<span class="fit ${ft.level}">${fitIcon[ft.level]} ${esc(ft.text)}</span>`;
 const spec = t => `<span>${t}</span>`;
 
-/* Na liście w kroku Sprzęt pokazujemy po jednym przykładzie (reszta katalogu zostaje dla starych zapisów i optymalizacji);
+/* Na liście w kroku Sprzęt pokazujemy po trzy przykłady (reszta katalogu zostaje dla starych zapisów i optymalizacji);
    dodatkowo aktualnie wybrany element z katalogu, żeby zapis z innym zestawem się nie „gubił”. */
 function uiList(kind) {
-  const ex = { panels: () => 'p450', inverters: () => (c.mode === 'off' ? 'off5' : 'h5'), batteries: () => 'lv5' }[kind]();
+  const ex = { panels: () => ['p415', 'p450', 'p550'], inverters: () => (c.mode === 'off' ? ['off5', 'off8', 'h5'] : ['h3', 'h5', 'h8hv']), batteries: () => ['lv5', 'lv10', 'hv4'] }[kind]();
   const cur = { panels: c.panelId, inverters: c.invId, batteries: c.batId }[kind];
-  return catalog[kind].filter(x => x.id === ex || x.id === cur || (kind === 'batteries' && x.kind === 'none'));
+  return catalog[kind].filter(x => ex.includes(x.id) || x.id === cur || (kind === 'batteries' && x.kind === 'none'));
 }
 function renderStep2() {
   const p = getPanel(c), inv = getInv(c), bat = getBat(c);
