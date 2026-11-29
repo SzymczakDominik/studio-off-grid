@@ -961,7 +961,7 @@ a.btn,.btn{text-decoration:none}
 .hero-fx{opacity:.35}
 .eyebrow{color:var(--teal)}
 .hero h1{color:var(--ink)}
-.grad{background:linear-gradient(95deg,#1aa5b4 0%,#26d7e5 60%,#5fe3ee 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.grad{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--ink)}
 .lead{color:var(--ink-2)}
 .hero .btn.glass{background:rgba(255,255,255,.62);color:var(--ink);border:1px solid rgba(255,255,255,.92);box-shadow:0 0 0 1px rgba(25,143,156,.18),0 2px 8px rgba(24,86,104,.08)}
 .hero .btn.glass:hover{background:rgba(255,255,255,.92);box-shadow:0 0 0 1px rgba(25,160,175,.4),0 8px 22px rgba(25,160,175,.22)}
