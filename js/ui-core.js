@@ -143,7 +143,6 @@ function renderAdvanced() {
   $('batFields').innerHTML = schema.batFields.map(s => fieldHTML(s, 'a')).join('');
   $('loadFields').innerHTML = schema.loadFields.map(s => fieldHTML(s, 'a')).join('');
   $('moneyFields').innerHTML = schema.moneyFields.map(s => fieldHTML(s, 'a')).join('');
-  $('weatherFields').innerHTML = schema.weatherFields.map(s => fieldHTML(s, 'a')).join('');
   document.querySelectorAll('#drawer [data-key="gridCharge"]').forEach(el => el.checked = c.gridCharge);
   document.querySelectorAll('#drawer [data-key="autoCost"]').forEach(el => el.checked = c.autoCost);
   $('presetSel').innerHTML = '<option value="">Dodaj z katalogu…</option>' + Object.values(presets).map(p => `<option value="${p.key}">${esc(p.name)}</option>`).join('');
@@ -205,6 +204,7 @@ async function fetchWeather(forecast = false) {
   finally { busy = false; $('useWeather').disabled = false; if (!forecast && sig !== weatherSig() && source !== 'pvgis') setTimeout(() => fetchWeather(false), 50); }
 }
 function renderForecast() {
+  if (!$('forecastResult')) return;
   if (!forecastData || forecastData.sig !== weatherSig()) { $('forecastResult').innerHTML = ''; return; }
   const now = Date.now(), m = {}, e = effective(c);
   for (const [t, v] of forecastData.m) { if (t + H <= now) continue; const l = local(t), cell = v.temp + v.gti * .03, p = Math.min(e.inverter, Math.max(0, v.gti / 1000 * (1 + e.tempCoef / 100 * (cell - 25)) * (1 - e.loss / 100) * pvKW(e))); m[l.d] = (m[l.d] || 0) + p; }

@@ -89,9 +89,9 @@ function bindStatic() {
   $('clearCSV').onclick = () => { loadMap = null; loadYear = null; calculate(); };
   $('useWeather').onclick = () => fetchWeather(false);
   $('useDemo').onclick = () => { source = 'demo'; weatherMap = pvMap = null; status('Włączono dane demonstracyjne.'); calculate(); };
-  $('forecast').onclick = () => fetchWeather(true);
-  $('pvgisLink').onclick = openPVGIS; $('pvgisImport').onclick = () => $('pvgisFile').click();
-  $('pvgisFile').onchange = async e => { try { const obj = JSON.parse(await e.target.files[0].text()); pvMap = parsePVGIS(obj); source = 'pvgis'; weatherMap = null; weatherSignature = weatherSig(); pvMeta = JSON.stringify(obj.inputs ?? {}); status('PVGIS: pełny rok wczytany. Sprawdź zgodność lokalizacji i montażu z plikiem.'); calculate(); } catch (err) { status('Błąd PVGIS: ' + err.message, true); } finally { e.target.value = ''; } };
+  const forecastBtn = $('forecast'); if (forecastBtn) forecastBtn.onclick = () => fetchWeather(true);
+  if ($('pvgisLink')) { $('pvgisLink').onclick = openPVGIS; $('pvgisImport').onclick = () => $('pvgisFile').click(); }
+  if ($('pvgisFile')) $('pvgisFile').onchange = async e => { try { const obj = JSON.parse(await e.target.files[0].text()); pvMap = parsePVGIS(obj); source = 'pvgis'; weatherMap = null; weatherSignature = weatherSig(); pvMeta = JSON.stringify(obj.inputs ?? {}); status('PVGIS: pełny rok wczytany. Sprawdź zgodność lokalizacji i montażu z plikiem.'); calculate(); } catch (err) { status('Błąd PVGIS: ' + err.message, true); } finally { e.target.value = ''; } };
   $('prevDay').onclick = () => shiftDay(-1); $('nextDay').onclick = () => shiftDay(1);
   $('day').onchange = e => { if (e.target.value) setSimDay(e.target.value); };
   $('mapRun').onclick = () => { map.token++; map.running = false; map.cells = null; runMap(); };

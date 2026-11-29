@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#eaf7f9">
 <meta name="description" content="Studio Off-Grid: dobierz fotowoltaikę, falownik i magazyn energii, sprawdź zgodność techniczną i policz oszczędność.">
 <title>Studio Off-Grid</title>
-<link rel="stylesheet" href="css/app.css?v=1795977583">
-<link rel="stylesheet" href="css/installation-art.css?v=1795977583">
+<link rel="stylesheet" href="css/app.css?v=1795977637">
+<link rel="stylesheet" href="css/installation-art.css?v=1795977637">
 </head>
 <body>
 <a class="skip" href="#s1">Przejdź do konfiguratora</a>
@@ -112,7 +112,7 @@
         <div class="loc-l">
           <h3>Gdzie mieszkasz?</h3>
           <p class="hint">Od lokalizacji zależy nasłonecznienie. Wybierz najbliższe miasto.</p>
-          <div class="field"><label for="citySel">Miejscowość</label><select id="citySel"></select></div>
+          <div class="loc-fields"><div class="field"><label for="citySel">Miejscowość</label><select id="citySel"></select></div><div id="yearField" class="field-slot"></div></div>
         </div>
         <div class="loc-r">
           <div class="datasrc" id="dataSrc"></div>
@@ -282,7 +282,6 @@
     <button role="tab" data-tab="d-bat">Magazyn</button>
     <button role="tab" data-tab="d-load">Odbiorniki</button>
     <button role="tab" data-tab="d-money">Ekonomia</button>
-    <button role="tab" data-tab="d-data">Dane pogodowe</button>
   </nav>
   <div class="drawer-body">
     <section id="d-install" class="dsec">
@@ -309,12 +308,6 @@
       <div id="moneyFields" class="fields"></div>
       <p class="hint" id="moneyRef"></p>
       <p class="hint">Przy włączonych cenach z katalogu pola „Panele + falownik”, „Magazyn”, „Montaż” i „Koszt wymiany” są wyliczane automatycznie.</p>
-    </section>
-    <section id="d-data" class="dsec" hidden>
-      <div id="weatherFields" class="fields"></div>
-      <div class="row"><button class="btn tiny" id="forecast" type="button">Prognoza 7 dni</button><button class="btn tiny" id="pvgisLink" type="button">Pobierz plik PVGIS ↗</button><button class="btn tiny" id="pvgisImport" type="button">Wczytaj PVGIS JSON</button><input class="file" id="pvgisFile" type="file" accept=".json"></div>
-      <p class="hint">Open-Meteo: darmowy endpoint tylko do użytku niekomercyjnego. PVGIS nie dopuszcza żądań z przeglądarki, dlatego pobierasz plik i wczytujesz go tutaj. Prognoza to estymacja, nie pomiar.</p>
-      <div class="forecast" id="forecastResult"></div>
     </section>
   </div>
 </aside>
@@ -347,19 +340,19 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="print-only" id="printSummary"></div>
 
-<script src="js/engine.js?v=1795977583"></script>
-<script src="js/catalog.js?v=1795977583"></script>
-<script src="js/compat.js?v=1795977583"></script>
-<script src="js/insights.js?v=1795977583"></script>
-<script src="js/icons.js?v=1795977583"></script>
-<script src="js/scene.js?v=1795977583"></script>
-<script src="js/fx.js?v=1795977583"></script>
-<script src="js/sim.js?v=1795977583"></script>
-<script src="js/ui-core.js?v=1795977583"></script>
-<script src="js/installation-art.js?v=1795977583"></script>
-<script src="js/ui-steps.js?v=1795977583"></script>
-<script src="js/ui-results.js?v=1795977583"></script>
-<script src="js/cloud.js?v=1795977583"></script>
-<script src="js/boot.js?v=1795977583"></script>
+<script src="js/engine.js?v=1795977637"></script>
+<script src="js/catalog.js?v=1795977637"></script>
+<script src="js/compat.js?v=1795977637"></script>
+<script src="js/insights.js?v=1795977637"></script>
+<script src="js/icons.js?v=1795977637"></script>
+<script src="js/scene.js?v=1795977637"></script>
+<script src="js/fx.js?v=1795977637"></script>
+<script src="js/sim.js?v=1795977637"></script>
+<script src="js/ui-core.js?v=1795977637"></script>
+<script src="js/installation-art.js?v=1795977637"></script>
+<script src="js/ui-steps.js?v=1795977637"></script>
+<script src="js/ui-results.js?v=1795977637"></script>
+<script src="js/cloud.js?v=1795977637"></script>
+<script src="js/boot.js?v=1795977637"></script>
 </body>
 </html>

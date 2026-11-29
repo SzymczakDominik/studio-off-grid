@@ -17,6 +17,7 @@ function renderStep1() {
     <button type="button" class="mode" data-mode="off" aria-pressed="false"><span class="m-art">${InstallationArt.scene('off')}</span><span class="m-t"><b>Pełny off-grid — bez sieci</b><span class="m-sub">Dom zasilasz sam, przez cały rok.</span><ul class="m-list"><li>${ICON.ok}Liczy się zima i moc chwilowa</li><li>${ICON.ok}Instalacja musi udźwignąć wszystko</li><li>${ICON.ok}Sieć nie jest zapasem</li></ul></span></button>`;
   $('citySel').innerHTML = [...cities].sort((a, b) => a.name.localeCompare(b.name, 'pl')).map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('');
   $('tariffSimple').innerHTML = schema.tariffFields.map(sp => fieldHTML(sp, 's')).join('');
+  $('yearField').innerHTML = fieldHTML(schema.weatherFields.find(sp => sp[0] === 'year'), 's');
   tariffVisibility();
 }
 function syncStep1() {

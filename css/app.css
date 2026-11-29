@@ -976,3 +976,8 @@ a.btn,.btn{text-decoration:none}
 .dleg{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:5px;font-size:11.5px;color:var(--ink-2)}.dleg span{display:inline-flex;align-items:center;gap:5px}.dleg i{width:9px;height:9px;border-radius:3px;display:inline-block}
 .dh{display:flex!important;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .dleg{display:inline-flex;flex-wrap:wrap;gap:0 10px;margin:0;font-size:11px}
+
+/* miejscowość + rok historyczny obok siebie */
+.loc-fields{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:12px;align-items:end}
+.loc-fields .field{margin:0}
+@media (max-width:420px){.loc-fields{grid-template-columns:1fr}}
