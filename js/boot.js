@@ -128,7 +128,18 @@ function fitSim() {
 }
 window.addEventListener('resize', fitSim);
 
+/* Karta zgodności: na szerokim ekranie stoi w panelu bocznym, pod oceną zestawu, przez cały czas;
+   na wąskim (panel jako dolny pasek) wraca do kroku Sprzęt. */
+function placeCompat() {
+  const card = document.getElementById('compatCard'), rail = document.querySelector('.rail-in'), home = document.querySelector('.s2-right');
+  if (!card || !rail || !home) return;
+  const wide = matchMedia('(min-width:1241px)').matches;
+  if (wide && card.parentNode !== rail) rail.appendChild(card);
+  else if (!wide && card.parentNode !== home) home.appendChild(card);
+  home.classList.toggle('solo', wide);
+}
 function init() {
+  placeCompat(); matchMedia('(min-width:1241px)').addEventListener('change', placeCompat);
   hydrateIcons(); renderStep1(); renderMethod(); renderAdvanced(); bindStatic();
   Cloud.init(); Sim.init(); startHeroFx(); setupReveal(); setupScrollSpy();
   if ('IntersectionObserver' in window) new IntersectionObserver(es => { map.visible = es[0].isIntersecting; if (map.visible && !map.cells && !map.running && last) runMap(); }, { threshold: .15 }).observe(document.querySelector('.map-card'));
