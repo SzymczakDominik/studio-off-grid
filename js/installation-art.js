@@ -96,7 +96,8 @@ const InstallationArt = (() => {
   }
   function scene(mode) {
     const hybrid = mode === 'hybrid';
-    const route = hybrid ? 'M74 99l36 12 47-15' : 'M108 102l35 11 41-13';
+    const route = hybrid ? 'M58 100l30 10 44-14' : 'M108 102l35 11 41-13';
+    const route2 = hybrid ? 'M168 104l26 8 14-4' : '';
     return `<svg class="inst-scene" viewBox="0 0 280 134" aria-hidden="true">
       <defs><pattern id="terrain-${mode}" width="56" height="18" patternUnits="userSpaceOnUse"><path d="m0 0 56 18m0-18L0 18" fill="none" stroke="#86b6bc" opacity=".22" stroke-width=".7"/></pattern></defs>
       <circle cx="${hybrid ? 211 : 204}" cy="27" r="22" fill="${hybrid ? '#fff' : '#fff3cc'}" opacity=".48"/>
@@ -109,7 +110,8 @@ const InstallationArt = (() => {
       <path d="${route}" stroke="white" stroke-width="5" fill="none" stroke-linecap="round"/>
       <path d="${route}" stroke="#238d98" stroke-width="2.5" fill="none" stroke-linecap="round"/>
       <path class="inst-pulse" d="${route}" stroke="#b6fff3" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-dasharray="3 18"/>
-      ${hybrid ? use('grid', 5, 16, 1.08) + use('house', 117, 14, 1.19) : use('house', 22, 16, 1.16) + use('battery', 152, 38, .96)}
+      ${route2 ? `<path d="${route2}" stroke="white" stroke-width="5" fill="none" stroke-linecap="round"/><path d="${route2}" stroke="#238d98" stroke-width="2.5" fill="none" stroke-linecap="round"/><path class="inst-pulse" d="${route2}" stroke="#b6fff3" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-dasharray="3 18"/>` : ''}
+      ${hybrid ? use('grid', 0, 18, .98) + use('house', 78, 16, 1.02) + use('battery', 196, 52, .84) : use('house', 22, 16, 1.16) + use('battery', 152, 38, .96)}
     </svg>`;
   }
   install();
