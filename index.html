@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#eaf7f9">
 <meta name="description" content="Studio Off-Grid: dobierz fotowoltaikę, falownik i magazyn energii, sprawdź zgodność techniczną i policz oszczędność.">
 <title>Studio Off-Grid</title>
-<link rel="stylesheet" href="css/app.css?v=1795969790">
-<link rel="stylesheet" href="css/installation-art.css?v=1795969790">
+<link rel="stylesheet" href="css/app.css?v=1795977267">
+<link rel="stylesheet" href="css/installation-art.css?v=1795977267">
 </head>
 <body>
 <a class="skip" href="#s1">Przejdź do konfiguratora</a>
@@ -96,7 +96,7 @@
       <div class="two">
         <div class="card tariff-card">
           <div class="cg-head"><h3><i class="ico" data-ico="bolt"></i>Taryfa i cena prądu</h3></div>
-          <p class="hint">Cenę za kWh znajdziesz na fakturze (sprzedaż + dystrybucja, brutto).</p>
+          <p class="hint">Cenę za kWh znajdziesz na fakturze (sprzedaż + dystrybucja, brutto). Wpisz sumę opłat zmiennych za energię i dystrybucję; koszty stałe osobno. Stawki i godziny to przykłady — G12w i G13: weekendy i święta w taniej strefie.</p>
           <div id="tariffSimple" class="fields"></div>
           <div class="tstrip-wrap"><b>Strefy w dzień roboczy</b><div id="tariffStrip" class="tstrip"></div><div class="tstrip-h"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div><div class="legend"><span><i style="background:#26d7e5"></i>tania</span><span><i style="background:#f0a63b"></i>szczyt</span><span><i style="background:#9fb3b6"></i>pośrednia</span></div></div>
         </div>
@@ -281,7 +281,6 @@
     <button role="tab" data-tab="d-install" class="on">Instalacja</button>
     <button role="tab" data-tab="d-bat">Magazyn</button>
     <button role="tab" data-tab="d-load">Odbiorniki</button>
-    <button role="tab" data-tab="d-tariff">Taryfa</button>
     <button role="tab" data-tab="d-money">Ekonomia</button>
     <button role="tab" data-tab="d-data">Dane pogodowe</button>
   </nav>
@@ -304,10 +303,6 @@
       <div id="devices"></div>
       <div class="row"><button class="btn tiny" id="loadCSV" type="button">Import godzinowy CSV</button><button class="btn tiny" id="clearCSV" type="button">Użyj urządzeń</button><input type="file" accept=".csv,.txt" id="loadFile" class="file"></div>
       <div class="hint" id="loadInfo"></div>
-    </section>
-    <section id="d-tariff" class="dsec" hidden>
-      <div id="tariffFields" class="fields"></div>
-      <p class="hint">Stawki i godziny to przykłady. G12w/G13: weekendy i święta w taniej strefie. Wpisz sumę zmiennych opłat za energię i dystrybucję; koszty stałe osobno.</p>
     </section>
     <section id="d-money" class="dsec" hidden>
       <label class="check"><input type="checkbox" data-key="autoCost"> Użyj cen orientacyjnych z katalogu (zalecane)</label>
@@ -352,19 +347,19 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="print-only" id="printSummary"></div>
 
-<script src="js/engine.js?v=1795969790"></script>
-<script src="js/catalog.js?v=1795969790"></script>
-<script src="js/compat.js?v=1795969790"></script>
-<script src="js/insights.js?v=1795969790"></script>
-<script src="js/icons.js?v=1795969790"></script>
-<script src="js/scene.js?v=1795969790"></script>
-<script src="js/fx.js?v=1795969790"></script>
-<script src="js/sim.js?v=1795969790"></script>
-<script src="js/ui-core.js?v=1795969790"></script>
-<script src="js/installation-art.js?v=1795969790"></script>
-<script src="js/ui-steps.js?v=1795969790"></script>
-<script src="js/ui-results.js?v=1795969790"></script>
-<script src="js/cloud.js?v=1795969790"></script>
-<script src="js/boot.js?v=1795969790"></script>
+<script src="js/engine.js?v=1795977267"></script>
+<script src="js/catalog.js?v=1795977267"></script>
+<script src="js/compat.js?v=1795977267"></script>
+<script src="js/insights.js?v=1795977267"></script>
+<script src="js/icons.js?v=1795977267"></script>
+<script src="js/scene.js?v=1795977267"></script>
+<script src="js/fx.js?v=1795977267"></script>
+<script src="js/sim.js?v=1795977267"></script>
+<script src="js/ui-core.js?v=1795977267"></script>
+<script src="js/installation-art.js?v=1795977267"></script>
+<script src="js/ui-steps.js?v=1795977267"></script>
+<script src="js/ui-results.js?v=1795977267"></script>
+<script src="js/cloud.js?v=1795977267"></script>
+<script src="js/boot.js?v=1795977267"></script>
 </body>
 </html>

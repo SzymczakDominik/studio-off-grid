@@ -16,7 +16,7 @@ function renderStep1() {
     <button type="button" class="mode" data-mode="hybrid" aria-pressed="false"><span class="m-art">${InstallationArt.scene('hybrid')}</span><span class="m-t"><b>Hybryda — z siecią</b><span class="m-sub">Zostajesz przy sieci. Instalacja obniża rachunek.</span><ul class="m-list"><li>${ICON.ok}Sieć dobiera brakującą energię</li><li>${ICON.ok}Nadwyżek nie odsprzedajesz (zero-export)</li><li>${ICON.ok}Magazyn zmniejsza pobór z sieci</li></ul></span></button>
     <button type="button" class="mode" data-mode="off" aria-pressed="false"><span class="m-art">${InstallationArt.scene('off')}</span><span class="m-t"><b>Pełny off-grid — bez sieci</b><span class="m-sub">Dom zasilasz sam, przez cały rok.</span><ul class="m-list"><li>${ICON.ok}Liczy się zima i moc chwilowa</li><li>${ICON.ok}Instalacja musi udźwignąć wszystko</li><li>${ICON.ok}Sieć nie jest zapasem</li></ul></span></button>`;
   $('citySel').innerHTML = [...cities].sort((a, b) => a.name.localeCompare(b.name, 'pl')).map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('');
-  $('tariffSimple').innerHTML = ['tariff', 'flat', 'cheap', 'peak', 'mid', 'fixed'].map(k => fieldHTML(schema.tariffFields.find(s => s[0] === k), 's')).join('');
+  $('tariffSimple').innerHTML = schema.tariffFields.map(sp => fieldHTML(sp, 's')).join('');
   tariffVisibility();
 }
 function syncStep1() {

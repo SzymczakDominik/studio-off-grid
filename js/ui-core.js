@@ -136,13 +136,12 @@ function renderTariffStrip() {
 }
 function tariffVisibility() {
   renderTariffStrip();
-  document.querySelectorAll('#tariffFields .field, #tariffSimple .field').forEach(el => { const k = el.dataset.k; if (TARIFF_KEYS.includes(k)) el.classList.toggle('hide', !tariffShows(k)); });
+  document.querySelectorAll('#tariffSimple .field').forEach(el => { const k = el.dataset.k; if (TARIFF_KEYS.includes(k)) el.classList.toggle('hide', !tariffShows(k)); });
 }
 function renderAdvanced() {
   $('instFields').innerHTML = schema.instFields.map(s => fieldHTML(s, 'a')).join('');
   $('batFields').innerHTML = schema.batFields.map(s => fieldHTML(s, 'a')).join('');
   $('loadFields').innerHTML = schema.loadFields.map(s => fieldHTML(s, 'a')).join('');
-  $('tariffFields').innerHTML = schema.tariffFields.map(s => fieldHTML(s, 'a')).join('');
   $('moneyFields').innerHTML = schema.moneyFields.map(s => fieldHTML(s, 'a')).join('');
   $('weatherFields').innerHTML = schema.weatherFields.map(s => fieldHTML(s, 'a')).join('');
   document.querySelectorAll('#drawer [data-key="gridCharge"]').forEach(el => el.checked = c.gridCharge);
