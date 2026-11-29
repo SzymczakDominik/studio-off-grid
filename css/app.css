@@ -723,3 +723,25 @@ h1,h2,h3{letter-spacing:-.02em}
 
 .sim-right>.dbal{align-self:stretch}
 @container main (min-width:1000px){.sim-left .daystats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* ===== Lekko szklany styl (frosted glass) ===== */
+:root{--glass:rgba(255,255,255,.58);--glass-2:rgba(255,255,255,.46);--glass-line:rgba(255,255,255,.78);--glass-sh:0 10px 34px rgba(24,86,104,.10)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(55vw 45vw at 8% 6%,rgba(38,215,229,.34),transparent 62%),radial-gradient(48vw 42vw at 94% 18%,rgba(150,168,255,.24),transparent 62%),radial-gradient(60vw 48vw at 72% 96%,rgba(255,176,166,.26),transparent 62%),radial-gradient(40vw 40vw at 20% 80%,rgba(120,220,205,.2),transparent 62%),linear-gradient(180deg,#eaf7f9,#f0f4fb)}
+.card,.rail-card{background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(165%);backdrop-filter:blur(22px) saturate(165%);border:1px solid var(--glass-line);box-shadow:var(--glass-sh),inset 0 1px 0 rgba(255,255,255,.85)}
+.card.summary .kstat:not(.hero-k){background:transparent}
+.opt,.profile,.mode{background:var(--glass-2);border-color:rgba(255,255,255,.85)}
+.opt:hover{border-color:var(--cyan)}
+.opt.on,.profile.on,.mode.on{background:rgba(255,255,255,.88);border-color:var(--ink)}
+.stepper li a{background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-color:var(--glass-line);border-bottom-color:rgba(255,255,255,.9)}
+.stepper li.on a{background:var(--ink)}
+.field input,.field select,.device input,.device select,#presetSel{background:rgba(255,255,255,.7);border-color:rgba(190,215,220,.9)}
+.packinfo span,.opt .specs span{background:rgba(255,255,255,.6)}
+.custom-block.inline{background:rgba(255,255,255,.5)}
+.drawer{background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(26px) saturate(160%);backdrop-filter:blur(26px) saturate(160%)}
+.drawer-head{background:rgba(234,247,249,.7)}
+.cloud-modal{background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px)}
+.nav{background:rgba(244,251,252,.72)}
+.sim-grid .scene-wrap,.tl-card{border:1px solid rgba(255,255,255,.14)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.card,.rail-card{background:#fff}}
+@media print{body::before{display:none}.card,.rail-card{background:#fff!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
