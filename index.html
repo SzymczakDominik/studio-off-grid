@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#eaf7f9">
 <meta name="description" content="Studio Off-Grid: dobierz fotowoltaikę, falownik i magazyn energii, sprawdź zgodność techniczną i policz oszczędność.">
 <title>Studio Off-Grid</title>
-<link rel="stylesheet" href="css/app.css?v=1795961692">
+<link rel="stylesheet" href="css/app.css?v=1795962381">
 </head>
 <body>
 <a class="skip" href="#s1">Przejdź do konfiguratora</a>
@@ -189,7 +189,16 @@
           <div class="sim-grid">
             <div class="sim-left">
               <div class="scene-wrap">
-                <svg id="scene" viewBox="0 0 1000 585" role="img" aria-label="Animowany schemat przepływu energii: słońce, panele, falownik, magazyn, dom i sieć"></svg>
+                <div id="scene" class="scene" role="img" aria-label="Animowana scena przepływu energii: panele, falownik, magazyn, dom i sieć">
+                  <canvas id="sceneCv"></canvas>
+                  <div class="sc-hud sc-time"><div class="sc-row"><b id="clock">06:00</b><span id="dateTxt"></span></div><span class="sc-chip"><i id="zoneDot"></i><span id="zoneTxt"></span></span></div>
+                  <div class="sc-hud sc-wx"><span id="cloudTxt"></span><small id="sunTxt"></small></div>
+                  <div class="sc-tag" data-tag="pv" style="left:9.8%;top:76.5%"><span class="tn">Panele</span><b class="tv"></b><small class="ts"></small></div>
+                  <div class="sc-tag" data-tag="inv" style="left:49.3%;top:31%"><span class="tn">Falownik</span><b class="tv"></b><small class="ts"></small></div>
+                  <div class="sc-tag" data-tag="house" style="left:84.3%;top:24.5%"><span class="tn">Dom</span><b class="tv"></b><small class="ts"></small></div>
+                  <div class="sc-tag" data-tag="bat" style="left:83%;top:85.5%"><span class="tn">Magazyn</span><b class="tv"></b><small class="ts"></small></div>
+                  <div class="sc-tag" data-tag="grid" style="left:18.3%;top:92%"><span class="tn">Sieć</span><b class="tv"></b><small class="ts"></small></div>
+                </div>
                 <div class="scene-narr" id="narr" aria-live="off"></div>
               </div>
               <div class="daystats" id="dayStats"></div>
@@ -201,7 +210,7 @@
                   <svg id="timeline" viewBox="0 0 520 250" role="img" aria-label="Wykres doby: produkcja, zużycie, pobór z sieci i stan magazynu"></svg>
                   <input type="range" id="scrub" min="0" max="23.99" step="0.01" value="6" aria-label="Godzina doby">
                   <div class="tl-read" id="tlRead"></div>
-                  <div class="tl-legend"><span><i style="background:#26d7e5"></i>Produkcja paneli</span><span><i style="background:#fff"></i>Zużycie domu</span><span><i style="background:#f0a63b"></i>Pobór z sieci</span><span><i style="background:#7ad07a"></i>Naładowanie magazynu</span><span><i class="zone"></i>Tania strefa</span></div>
+                  <div class="tl-legend"><span><i style="background:#26d7e5"></i>Produkcja paneli</span><span><i style="background:#151515"></i>Zużycie domu</span><span><i style="background:#f0a63b"></i>Pobór z sieci</span><span><i style="background:#7ad07a"></i>Naładowanie magazynu</span><span><i class="zone"></i>Tania strefa</span></div>
                 </div>
               </div>
               <div class="dbal" id="dayBal"></div>
@@ -342,17 +351,18 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="print-only" id="printSummary"></div>
 
-<script src="js/engine.js?v=1795961692"></script>
-<script src="js/catalog.js?v=1795961692"></script>
-<script src="js/compat.js?v=1795961692"></script>
-<script src="js/insights.js?v=1795961692"></script>
-<script src="js/icons.js?v=1795961692"></script>
-<script src="js/fx.js?v=1795961692"></script>
-<script src="js/sim.js?v=1795961692"></script>
-<script src="js/ui-core.js?v=1795961692"></script>
-<script src="js/ui-steps.js?v=1795961692"></script>
-<script src="js/ui-results.js?v=1795961692"></script>
-<script src="js/cloud.js?v=1795961692"></script>
-<script src="js/boot.js?v=1795961692"></script>
+<script src="js/engine.js?v=1795962381"></script>
+<script src="js/catalog.js?v=1795962381"></script>
+<script src="js/compat.js?v=1795962381"></script>
+<script src="js/insights.js?v=1795962381"></script>
+<script src="js/icons.js?v=1795962381"></script>
+<script src="js/scene.js?v=1795962381"></script>
+<script src="js/fx.js?v=1795962381"></script>
+<script src="js/sim.js?v=1795962381"></script>
+<script src="js/ui-core.js?v=1795962381"></script>
+<script src="js/ui-steps.js?v=1795962381"></script>
+<script src="js/ui-results.js?v=1795962381"></script>
+<script src="js/cloud.js?v=1795962381"></script>
+<script src="js/boot.js?v=1795962381"></script>
 </body>
 </html>
