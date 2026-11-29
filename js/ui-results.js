@@ -69,35 +69,30 @@ function renderResults() {
   if (source === 'pvgis') alerts.push('<div class="alert">PVGIS: produkcja przeliczona z importowanego pliku (z jego stratami); pola strat i współczynnika temperatury nie zmieniają importu.</div>');
   $('alerts').innerHTML = alerts.join('');
 
-  const kpi = (cls, title, val, sub, why, ring) => `<div class="card kpi ${cls}"><label>${title}</label>${ring ? `<span class="kring">${ring}</span>` : ''}<strong data-count>${val}</strong><div class="sub">${sub}</div><div class="why">${why}</div></div>`;
+  const kpi = (cls, title, val, sub, why) => `<div class="kstat ${cls}" title="${esc(why)}"><label>${title}</label><strong>${val}</strong><span class="sub">${sub}</span></div>`;
   const pay = fin.valid ? (fin.payback === null ? '—' : dec(fin.payback) + ' <small>lat</small>') : '—';
   const own = m.ownKwh;
   $('kpis').innerHTML =
-    kpi('hero-k', 'Oszczędność rocznie', fin.valid ? f(m.saving) + ' <small>zł</small>' : '—', fin.valid ? `Rachunek spada z ${money(r.base)} do ${money(r.cost)} (−${f(m.savingPct * 100)}%)` : 'Niedostarczona energia — brak porównania', 'Różnica między rachunkiem bez instalacji a rachunkiem po montażu (energia z sieci + opłaty stałe).', ringSVG(m.savingPct, '#26d7e5', 'rgba(255,255,255,.18)', 7, 58)) +
-    kpi('', 'Własna energia', f(m.selfSuff * 100) + ' <small>%</small>', `Z ${f(r.house)} kWh rocznego zużycia pokrywasz ${f(r.renewable)} kWh z paneli`, 'Samowystarczalność: jaka część prądu zużywanego w domu pochodzi z własnych paneli (bezpośrednio lub przez magazyn).', ringSVG(m.selfSuff, '#198f9c', '#e2eef0', 7, 58)) +
-    kpi('', off ? 'Pokrycie potrzeb' : 'Zwrot inwestycji', off ? f(m.served * 100) + ' <small>%</small>' : pay, off ? (r.unmet > 1e-6 ? `Brakuje ${f(r.unmet)} kWh w ${f(r.defHours)} godzinach` : 'Wszystkie godziny roku pokryte') : fin.valid ? (fin.payback === null ? 'Nie zwraca się w horyzoncie ' + c.horizon + ' lat' : `Nakład ${money(fin.invest)} · NPV ${money(fin.npv)} po ${c.horizon} latach`) : 'Niedostarczona energia', off ? 'Jaka część zużycia domu została faktycznie dostarczona. Przy off-grid liczy się 100%.' : 'Po tylu latach zaoszczędzone pieniądze wyrównają nakład (z wymianą magazynu i wzrostem cen prądu).', off ? ringSVG(m.served, r.unmet > 1e-6 ? '#e0584a' : '#34b67a', '#e2eef0', 7, 58) : '') +
-    kpi('', 'Produkcja z paneli', f(r.pv) + ' <small>kWh/rok</small>', `${f(m.specificYield)} kWh z każdego kWp · ${dec(m.kwp)} kWp`, 'Uzysk jednostkowy w Polsce to zwykle 900–1100 kWh/kWp rocznie. Mniej oznacza straty (ucinanie, cień, upał).', '') +
-    kpi('', 'Wykorzystanie produkcji', f(m.selfCons * 100) + ' <small>%</small>', r.spill > 1 ? `${f(r.spill)} kWh nie zmieściło się w domu ani w magazynie` : 'Prawie cała energia z paneli się przydaje', 'Im wyższy odsetek, tym mniej energii się marnuje. Bez eksportu nadwyżka przepada — pomaga większy magazyn lub przesunięcie zużycia.', ringSVG(m.selfCons, m.selfCons > .8 ? '#34b67a' : m.selfCons > .6 ? '#f0a63b' : '#e0584a', '#e2eef0', 7, 58)) +
-    kpi('', 'Koszt własnej energii', own ? dec2(own) + ' <small>zł/kWh</small>' : '—', own ? `Z sieci płacisz średnio ok. ${dec2(m.avgGridPrice)} zł/kWh` : 'Brak własnej energii', 'Cały nakład, serwis i wymiana rozłożone na energię z Twoich paneli w horyzoncie ' + c.horizon + ' lat — porównaj z ceną z sieci.', '');
-  $('kpis').querySelectorAll('.kpi .why').forEach(w => w.setAttribute('title', w.textContent));
+    kpi('hero-k', 'Oszczędność rocznie', fin.valid ? f(m.saving) + ' <small>zł</small>' : '—', fin.valid ? `rachunek −${f(m.savingPct * 100)}%` : 'brak porównania', 'Różnica między rachunkiem bez instalacji a rachunkiem po montażu (energia z sieci + opłaty stałe).') +
+    kpi('', off ? 'Pokrycie potrzeb' : 'Zwrot inwestycji', off ? f(m.served * 100) + ' <small>%</small>' : pay, off ? (r.unmet > 1e-6 ? `brakuje ${f(r.unmet)} kWh` : 'cały rok pokryty') : fin.valid ? (fin.payback === null ? `poza horyzontem ${c.horizon} lat` : `NPV ${money(fin.npv)} po ${c.horizon} l.`) : 'brak porównania', off ? 'Jaką część godzin roku instalacja w pełni zasila dom.' : 'Po tylu latach zaoszczędzone pieniądze wyrównują nakład (z wymianą magazynu i wzrostem cen prądu).') +
+    kpi('', 'Własna energia', f(m.selfSuff * 100) + ' <small>%</small>', `${f(r.renewable)} z ${f(r.house)} kWh`, 'Samowystarczalność: jaka część prądu zużywanego w domu pochodzi z własnych paneli (bezpośrednio lub przez magazyn).') +
+    kpi('', 'Produkcja z paneli', f(r.pv) + ' <small>kWh/rok</small>', `${f(m.specificYield)} kWh/kWp`, 'Uzysk jednostkowy w Polsce to zwykle 900–1100 kWh/kWp rocznie. Mniej oznacza straty (ucinanie, cień, upał).') +
+    kpi('', 'Koszt własnej energii', own ? dec2(own) + ' <small>zł/kWh</small>' : '—', own ? `z sieci ok. ${dec2(m.avgGridPrice)} zł/kWh` : 'brak własnej energii', 'Cały nakład, serwis i wymiana rozłożone na energię z Twoich paneli w horyzoncie ' + c.horizon + ' lat — porównaj z ceną z sieci.');
 
   /* rachunek przed/po */
   const fixed = c.fixed * 12, baseVar = Math.max(0, r.base - fixed), nowFixed = off ? 0 : fixed, nowVar = Math.max(0, r.cost - nowFixed), scale = Math.max(r.base, r.cost, 1);
   const bar = (varV, fixV, cls) => `<div class="bill-bar"><span style="width:${varV / scale * 100}%;background:${cls}" title="Energia z sieci: ${money(varV)}"></span><span style="width:${fixV / scale * 100}%;background:repeating-linear-gradient(45deg,#b9c9cc,#b9c9cc 5px,#d3e0e2 5px,#d3e0e2 10px)" title="Opłaty stałe: ${money(fixV)}"></span></div>`;
   $('billCompare').innerHTML = `<div class="bill"><div class="bill-row"><div class="lab"><span>Bez instalacji</span><b>${money(r.base)}</b></div>${bar(baseVar, fixed, '#151515')}</div><div class="bill-row"><div class="lab"><span>Z Twoją instalacją</span><b>${money(r.cost)}</b></div>${bar(nowVar, nowFixed, 'linear-gradient(90deg,#26d7e5,#198f9c)')}</div>
     <div class="legend"><span><i style="background:#151515"></i>energia z sieci</span><span><i style="background:repeating-linear-gradient(45deg,#b9c9cc,#b9c9cc 3px,#d3e0e2 3px,#d3e0e2 6px)"></i>opłaty stałe</span></div>
-    <div class="bill-save"><span>${fin.valid ? 'Zostaje w kieszeni rocznie' : 'Porównanie niedostępne'}</span><b>${fin.valid ? money(m.saving) : '—'}</b></div></div>`;
+  </div>`;
 
   /* podział produkcji PV */
   const sh = m.share, pvv = Math.max(r.pv, 1e-9);
   const seg = (w, bg, t) => `<span style="width:${w * 100}%;background:${bg}" title="${t}">${w > .09 ? f(w * 100) + '%' : ''}</span>`;
+  const chip = (col, t, v, tip) => `<span title="${esc(tip)}"><i style="background:${col}"></i>${t} <b>${f(v)} kWh</b></span>`;
   $('pvSplit').innerHTML = `<div class="split">${seg(sh.direct, '#26d7e5', 'Bezpośrednio do domu')}${seg(sh.stored, '#7ad07a', 'Przez magazyn')}${seg(sh.spill, '#e0584a', 'Niewykorzystane')}</div>
-    <div class="split-leg">
-      <div class="sl"><i style="background:#26d7e5"></i><div><b>Bezpośrednio do domu</b><small>zużywasz na bieżąco</small></div><b>${f(r.direct)} kWh</b></div>
-      <div class="sl"><i style="background:#7ad07a"></i><div><b>Przez magazyn</b><small>ładujesz i zużywasz wieczorem (straty baterii: ${f(r.loss)} kWh)</small></div><b>${f(r.chargePV)} kWh</b></div>
-      <div class="sl"><i style="background:#e0584a"></i><div><b>Niewykorzystane</b><small>${off ? 'magazyn pełny, nadwyżka przepada' : 'nie można odsprzedać do sieci (zero-export)'}</small></div><b>${f(r.spill)} kWh</b></div>
-      ${r.clip > 1 ? `<div class="sl"><i style="background:#9fb3b6"></i><div><b>Ucięte przez falownik</b><small>moc paneli ponad limit falownika</small></div><b>${f(r.clip)} kWh</b></div>` : ''}
-    </div>`;
+    <div class="split-chips">${chip('#26d7e5', 'Od razu do domu', r.direct, 'Zużywasz na bieżąco')}${chip('#7ad07a', 'Przez magazyn', r.chargePV, 'Ładujesz i zużywasz wieczorem (straty baterii: ' + f(r.loss) + ' kWh)')}${chip('#e0584a', 'Niewykorzystane', r.spill, off ? 'Magazyn pełny, nadwyżka przepada' : 'Nie można odsprzedać do sieci (zero-export)')}${r.clip > 1 ? chip('#9fb3b6', 'Ucięte przez falownik', r.clip, 'Moc paneli ponad limit falownika') : ''}</div>
+    ${r.spill > 1 ? `<p class="hint">${f(sh.spill * 100)}% produkcji się marnuje — ${off ? 'magazyn jest pełny' : 'nie można odsprzedać nadwyżki do sieci'}. Pomaga większy magazyn lub przesunięcie zużycia na dzień.</p>` : '<p class="hint">Prawie cała energia z paneli się przydaje.</p>'}`;
   renderMonthly(r);
   $('sourceBadge').textContent = sourceName(); $('sourceBadge').classList.toggle('warn', source === 'demo');
   $('simSource').textContent = sourceName(); $('simSource').classList.toggle('warn', source === 'demo');

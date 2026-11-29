@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#eaf7f9">
 <meta name="description" content="Studio Off-Grid: dobierz fotowoltaikę, falownik i magazyn energii, sprawdź zgodność techniczną i policz oszczędność.">
 <title>Studio Off-Grid</title>
-<link rel="stylesheet" href="css/app.css?v=202611291230">
+<link rel="stylesheet" href="css/app.css?v=202611291249">
 </head>
 <body>
 <a class="skip" href="#s1">Przejdź do konfiguratora</a>
@@ -162,9 +162,7 @@
 
     <!-- ===== KROK 3 ===== -->
     <section class="step" id="s3" aria-labelledby="t3">
-      <div class="sec-head">
-        <div><h2 id="t3">Wynik: efektywność i oszczędność</h2><p>Najważniejsze liczby w jednym miejscu — z prostym wyjaśnieniem, co oznaczają.</p></div>
-      </div>
+      <h2 id="t3" class="vh">Wynik</h2>
       <div id="verdict" class="verdict"></div>
       <section class="sim-sec" id="sim" aria-labelledby="simTitle">
         <div class="sim-top">
@@ -216,10 +214,12 @@
         </div>
       </section>
       <div id="alerts"></div>
-      <div class="kpis" id="kpis"></div>
-      <div class="two">
-        <div class="card"><h3>Rachunek za prąd: przed i po</h3><p class="hint">Roczny koszt energii z sieci razem z opłatami stałymi.</p><div id="billCompare"></div></div>
-        <div class="card"><h3>Dokąd trafia energia z paneli?</h3><p class="hint">Cała produkcja po ograniczeniach falownika.</p><div id="pvSplit"></div></div>
+      <div class="card summary">
+        <div class="kpis" id="kpis"></div>
+        <div class="sum-two">
+          <div><h3>Rachunek za prąd: przed i po</h3><div id="billCompare"></div></div>
+          <div><h3>Dokąd trafia energia z paneli?</h3><div id="pvSplit"></div></div>
+        </div>
       </div>
       <div class="card"><div class="card-top"><div><h3>Rok w energii</h3><p class="hint">Produkcja, zużycie i pobór z sieci w kolejnych miesiącach.</p></div><span class="badge" id="sourceBadge"></span></div><div class="legend"><span><i style="background:#26d7e5"></i>Produkcja PV</span><span><i style="background:#151515"></i>Zużycie domu</span><span><i style="background:#f0a63b"></i>Pobór z sieci</span><span><i style="background:#e0584a"></i>Braki zasilania</span></div><svg class="chart" id="monthly" viewBox="0 0 760 250" role="img" aria-label="Wykres miesięczny"></svg></div>
     </section>
@@ -346,17 +346,17 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="print-only" id="printSummary"></div>
 
-<script src="js/engine.js?v=202611291230"></script>
-<script src="js/catalog.js?v=202611291230"></script>
-<script src="js/compat.js?v=202611291230"></script>
-<script src="js/insights.js?v=202611291230"></script>
-<script src="js/icons.js?v=202611291230"></script>
-<script src="js/fx.js?v=202611291230"></script>
-<script src="js/sim.js?v=202611291230"></script>
-<script src="js/ui-core.js?v=202611291230"></script>
-<script src="js/ui-steps.js?v=202611291230"></script>
-<script src="js/ui-results.js?v=202611291230"></script>
-<script src="js/cloud.js?v=202611291230"></script>
-<script src="js/boot.js?v=202611291230"></script>
+<script src="js/engine.js?v=202611291249"></script>
+<script src="js/catalog.js?v=202611291249"></script>
+<script src="js/compat.js?v=202611291249"></script>
+<script src="js/insights.js?v=202611291249"></script>
+<script src="js/icons.js?v=202611291249"></script>
+<script src="js/fx.js?v=202611291249"></script>
+<script src="js/sim.js?v=202611291249"></script>
+<script src="js/ui-core.js?v=202611291249"></script>
+<script src="js/ui-steps.js?v=202611291249"></script>
+<script src="js/ui-results.js?v=202611291249"></script>
+<script src="js/cloud.js?v=202611291249"></script>
+<script src="js/boot.js?v=202611291249"></script>
 </body>
 </html>

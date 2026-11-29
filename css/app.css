@@ -559,7 +559,7 @@ html,body{overflow-x:clip}
 @keyframes flashbox{0%,60%{box-shadow:0 0 0 4px rgba(38,215,229,.7)}100%{box-shadow:0 0 0 0 rgba(38,215,229,0)}}
 
 /* ===== Wersja mobilna v2 ===== */
-html,body{overflow-x:hidden;max-width:100%}
+html,body{max-width:100%}body{overflow-x:clip}
 @media (max-width:640px){
   body{font-size:15.5px}
   .wrap{padding-left:14px;padding-right:14px}
@@ -675,5 +675,51 @@ h1,h2,h3{letter-spacing:-.02em}
 .sim-left .scene-wrap{background:#06161a}
 .sim-right .tl-card{padding:16px}
 #timeline{min-height:230px}
-@media (min-width:900px){.sim-right{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:stretch}.sim-right>.tl-card{grid-column:1}.sim-right>.dbal{grid-column:2;align-self:stretch}}
 .sim-right>.dbal{align-self:start}
+
+/* ===== Układ szeroki: lepsze wykorzystanie ekranu ===== */
+.wrap{max-width:1760px}
+.col-main{container-type:inline-size;container-name:main}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* nagłówki sekcji: lekkie, bez ciemnych bloków */
+.step>.sec-head{background:none;color:var(--ink);padding:0 2px;border-radius:0;box-shadow:none;overflow:visible;border-left:5px solid var(--cyan);padding-left:14px}
+.step>.sec-head::before,.step>.sec-head::after{display:none}
+.step>.sec-head h2{color:var(--ink);font-size:clamp(22px,2vw,28px);margin:0 0 2px}.step>.sec-head p{color:var(--muted);margin:0}
+/* krok 2: trzy komponenty obok siebie, schemat i zgodność po prawej */
+@container main (min-width:880px){
+  .s2-grid{grid-template-columns:minmax(0,1fr)}
+  .s2-left{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+  .s2-left .optgrid{grid-template-columns:minmax(0,1fr)}
+  .s2-right{position:static;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+}
+@container main (min-width:1260px){
+  .s2-grid{grid-template-columns:minmax(0,1fr) 340px;align-items:start}
+  .s2-right{position:sticky;top:160px;grid-template-columns:minmax(0,1fr)}
+}
+/* symulacja: scena po lewej, doba po prawej */
+@container main (min-width:1000px){
+  .sim-grid{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}
+  .sim-right{display:flex;flex-direction:column;gap:12px}
+  .sim-right #timeline{min-height:300px}
+}
+/* podsumowanie wyniku w jednej karcie */
+.card.summary{padding:0;overflow:hidden}
+.summary .kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0}
+.kstat{padding:18px 20px;border-right:1px solid var(--line);min-width:0}
+.kstat:last-child{border-right:0}
+.kstat label{display:block;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:var(--muted)}
+.kstat strong{display:block;font-size:30px;line-height:1.15;letter-spacing:-.03em;margin:4px 0 2px}
+.kstat strong small{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:0}
+.kstat .sub{display:block;font-size:12.5px;color:var(--ink-2);line-height:1.35}
+.kstat.hero-k{background:var(--ink);color:#fff}.kstat.hero-k label{color:#a9c6ca}.kstat.hero-k strong{color:var(--cyan)}.kstat.hero-k .sub{color:#d9eef0}
+.sum-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px;padding:18px 22px 20px;border-top:1px solid var(--line)}
+.sum-two h3{margin:0 0 10px;font-size:15px}
+.split-chips{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:10px;font-size:13px}
+.split-chips span{display:inline-flex;align-items:center;gap:6px;color:var(--ink-2)}.split-chips i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.sum-two .hint{margin:8px 0 0}
+.sum-two .bill-save{margin-top:10px}
+@container main (max-width:900px){.summary .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.kstat{border-bottom:1px solid var(--line)}.sum-two{grid-template-columns:1fr}}
+@media (max-width:640px){.summary .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kstat strong{font-size:24px}.kstat{padding:14px}.sum-two{padding:14px}}
+
+.sim-right>.dbal{align-self:stretch}
+@container main (min-width:1000px){.sim-left .daystats{grid-template-columns:repeat(3,minmax(0,1fr))}}
