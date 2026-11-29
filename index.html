@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#eaf7f9">
 <meta name="description" content="Studio Off-Grid: dobierz fotowoltaikę, falownik i magazyn energii, sprawdź zgodność techniczną i policz oszczędność.">
 <title>Studio Off-Grid</title>
-<link rel="stylesheet" href="css/app.css?v=202611291221">
+<link rel="stylesheet" href="css/app.css?v=202611291223">
 </head>
 <body>
 <a class="skip" href="#s1">Przejdź do konfiguratora</a>
@@ -241,8 +241,8 @@
         <div class="legend" id="heatLegend"></div>
       </div>
       <div class="two">
-        <div class="card"><h3>Porównanie wariantów</h3><div class="tablewrap"><table id="scenarios"></table></div><p class="hint">Ten sam dom i ta sama taryfa. „Baza” to dom bez instalacji.</p></div>
-        <div class="card"><h3>Czy inna taryfa się opłaci?</h3><div class="tablewrap"><table id="tariffCompare"></table></div><p class="hint">Orientacyjnie, przy tych samych stawkach i opłatach stałych — zweryfikuj z ofertą sprzedawcy.</p></div>
+        <div class="card"><h3>Porównanie wariantów</h3><div class="tablewrap"><table id="scenarios"></table></div><p class="hint">Ten sam dom i ta sama taryfa. „Rachunek za prąd” to roczny koszt energii z sieci razem z opłatami stałymi. Oszczędność = rachunek domu bez instalacji minus rachunek w danym wariancie.</p></div>
+        <div class="card"><h3>Czy inna taryfa się opłaci?</h3><div class="tablewrap"><table id="tariffCompare"></table></div><p class="hint">Pokazuje, ile wynosiłby roczny rachunek za prąd (z opłatami stałymi) w każdej taryfie: najpierw dla domu bez instalacji, potem z Twoją instalacją. ★ = najtańsza taryfa dla Twojego zestawu. To nie jest koszt inwestycji, tylko roczny rachunek. Orientacyjnie, przy tych samych stawkach — zweryfikuj z ofertą sprzedawcy.</p></div>
       </div>
       <div class="card"><div class="card-top"><div><h3>Finanse w horyzoncie inwestycji</h3><p class="hint">Skumulowany przepływ pieniężny z uwzględnieniem wzrostu cen, degradacji i wymiany magazynu.</p></div><button class="btn tiny" id="exportCSV" type="button">Eksport godzinowy CSV ↓</button></div><div class="fin-grid"><svg class="chart" id="financeChart" viewBox="0 0 640 230" role="img" aria-label="Wykres skumulowanego NPV"></svg><div id="costTable"></div></div><div id="financeStats"></div></div>
       <div class="card"><details><summary>Szczegóły techniczne i niezawodność</summary><div id="reliability" class="metricgrid"></div></details></div>
@@ -347,16 +347,16 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="print-only" id="printSummary"></div>
 
-<script src="js/engine.js?v=202611291221"></script>
-<script src="js/catalog.js?v=202611291221"></script>
-<script src="js/compat.js?v=202611291221"></script>
-<script src="js/insights.js?v=202611291221"></script>
-<script src="js/fx.js?v=202611291221"></script>
-<script src="js/sim.js?v=202611291221"></script>
-<script src="js/ui-core.js?v=202611291221"></script>
-<script src="js/ui-steps.js?v=202611291221"></script>
-<script src="js/ui-results.js?v=202611291221"></script>
-<script src="js/cloud.js?v=202611291221"></script>
-<script src="js/boot.js?v=202611291221"></script>
+<script src="js/engine.js?v=202611291223"></script>
+<script src="js/catalog.js?v=202611291223"></script>
+<script src="js/compat.js?v=202611291223"></script>
+<script src="js/insights.js?v=202611291223"></script>
+<script src="js/fx.js?v=202611291223"></script>
+<script src="js/sim.js?v=202611291223"></script>
+<script src="js/ui-core.js?v=202611291223"></script>
+<script src="js/ui-steps.js?v=202611291223"></script>
+<script src="js/ui-results.js?v=202611291223"></script>
+<script src="js/cloud.js?v=202611291223"></script>
+<script src="js/boot.js?v=202611291223"></script>
 </body>
 </html>
