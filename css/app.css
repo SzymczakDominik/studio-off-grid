@@ -474,7 +474,7 @@ html,body{overflow-x:clip}
 @media (min-width:900px){.dtabs{grid-template-columns:repeat(6,1fr)}.dtabs button{padding:10px 4px;font-size:13px}}
 
 .wordmark{font-weight:900;font-size:26px;letter-spacing:.06em;color:var(--ink);line-height:1;white-space:nowrap;font-family:Manrope,"Segoe UI Variable","Segoe UI",system-ui,sans-serif}
-.wordmark b{color:#1aa9b8;font-weight:900}
+.wordmark b{color:inherit;font-weight:900}
 .brand .wordmark{font-size:27px}.rp-head .wordmark{font-size:24px}
 @media (max-width:640px){.brand .wordmark{font-size:19px}}
 
