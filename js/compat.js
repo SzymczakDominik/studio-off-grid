@@ -131,6 +131,8 @@ function autoCosts(c, p, inv, bat, pk, u) {
   return r;
 }
 
+function costRefNow(c) { return { panels: c.panels, bat: c.batCount, price: { panel: getPanel(c).price, inv: getInv(c).price, bat: getBat(c).price } }; }
+
 /* Wybór z katalogu → parametry silnika */
 function effective(c) {
   const p = getPanel(c), inv = getInv(c), bat = getBat(c), e = { ...c };
@@ -150,10 +152,12 @@ function effective(c) {
   if (c.autoCost) Object.assign(e, ac);
   else if (c.costRef && c.costRef.panels >= 0 && c.costRef.bat >= 0) {
     /* ręczne ceny dotyczą zestawu z chwili wpisania (costRef) — skalujemy je proporcjonalnie do liczby paneli i modułów */
-    const rc = { ...c, panels: c.costRef.panels, batCount: c.costRef.bat, series: 0 }, ru = batteryUsable(rc), a0 = autoCosts(rc, p, inv, bat, ru.pk, ru);
-    const sc = (man, x0, x1) => (x0 > 0 ? man * x1 / x0 : x1);
-    e.pvCost = sc(c.pvCost, a0.pvCost, ac.pvCost); e.batCost = sc(c.batCost, a0.batCost, ac.batCost); e.otherCost = sc(c.otherCost, a0.otherCost, ac.otherCost);
-    e.replaceCost = a0.batCost > 0 ? c.replaceCost * ac.batCost / a0.batCost : ac.replaceCost;
+    const rc = { ...c, panels: c.costRef.panels, batCount: c.costRef.bat, series: 0 }, ru = batteryUsable(rc), a1 = autoCosts(rc, p, inv, bat, ru.pk, ru);
+    /* ceny jednostkowe z chwili wpisania ręcznych kosztów: zmiana ceny panelu/falownika/magazynu dolicza się dokładnie o różnicę */
+    const rp = c.costRef.price || {}, a0 = autoCosts(rc, { ...p, price: rp.panel ?? p.price }, { ...inv, price: rp.inv ?? inv.price }, { ...bat, price: rp.bat ?? bat.price }, ru.pk, ru);
+    const sc = (man, x0, x1, d) => (x0 > 0 ? man * x1 / x0 : x1) + d;
+    e.pvCost = sc(c.pvCost, a1.pvCost, ac.pvCost, a1.pvCost - a0.pvCost); e.batCost = sc(c.batCost, a1.batCost, ac.batCost, a1.batCost - a0.batCost); e.otherCost = sc(c.otherCost, a1.otherCost, ac.otherCost, 0);
+    e.replaceCost = a1.batCost > 0 ? c.replaceCost * ac.batCost / a1.batCost : ac.replaceCost;
     if (!e.batCost) e.replaceYear = 0; else if (!e.replaceYear) e.replaceYear = defaults.replaceYear;
   }
   e._series = series; e._arr = arr;

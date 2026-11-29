@@ -56,7 +56,7 @@ function cleanConfig(o) {
   for (const k of INTEGERS) v[k] = Math.round(v[k]);
   if (o.mode === 'off' || o.mode === 'hybrid') v.mode = o.mode;
   v.gridCharge = !!o.gridCharge; v.autoCost = o.autoCost === undefined ? true : !!o.autoCost;
-  v.costRef = o.costRef && Number.isFinite(+o.costRef.panels) && Number.isFinite(+o.costRef.bat) ? { panels: Math.max(0, +o.costRef.panels), bat: Math.max(0, +o.costRef.bat) } : null;
+  v.costRef = o.costRef && Number.isFinite(+o.costRef.panels) && Number.isFinite(+o.costRef.bat) ? { panels: Math.max(0, +o.costRef.panels), bat: Math.max(0, +o.costRef.bat), price: o.costRef.price && typeof o.costRef.price === 'object' ? ['panel', 'inv', 'bat'].reduce((a, k) => (Number.isFinite(+o.costRef.price[k]) ? (a[k] = +o.costRef.price[k], a) : a), {}) : undefined } : null;
   if (!v.autoCost && !v.costRef) v.costRef = { panels: Math.max(0, Math.round(+o.panels) || 0), bat: Math.max(0, Math.round(+o.batCount) || 0) };
   if (catalog.panels.some(x => x.id === o.panelId)) v.panelId = o.panelId;
   if (catalog.inverters.some(x => x.id === o.invId)) v.invId = o.invId;

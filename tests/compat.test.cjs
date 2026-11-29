@@ -105,6 +105,11 @@ check('Ręczne ceny: nakład rośnie z liczbą modułów magazynu', m4.capex > m
 const eM = effective({ ...man, batCount: 4 });
 check('Ręczne ceny: effective() skaluje koszt magazynu ×2 przy 4 modułach zamiast 2', Math.abs(eM.batCost - 24000) < 1);
 check('Ręczne ceny: bieżący zestaw zachowuje wpisany nakład', Math.abs(evalCell(man, s, loads, 12, 2).capex - (15000 + 12000 + 4000 - (man.grant || 0))) < 1);
+const manP = base({ autoCost: false, pvCost: 15000, batCost: 12000, otherCost: 4000, replaceCost: 6000, batCount: 2, costRef: { panels: 12, bat: 2, price: { panel: getPanel(man).price, inv: getInv(man).price, bat: getBat(man).price } } });
+const eP = effective({ ...manP, customInv: { ...getInv(manP), id: 'custom', price: getInv(manP).price + 5000 } });
+check('Ręczne ceny: wyższa cena falownika podnosi koszt dokładnie o różnicę', Math.abs(eP.pvCost - 20000) < 1);
+const eB = effective({ ...manP, customBat: { ...getBat(manP), id: 'custom', price: getBat(manP).price + 1000 } });
+check('Ręczne ceny: wyższa cena modułu magazynu podnosi koszt o różnicę × liczba modułów', Math.abs(eB.batCost - 14000) < 1);
 test;
 `);
 for (const [n, p] of results) { console.log((p ? 'PASS ' : 'FAIL ') + n); }
