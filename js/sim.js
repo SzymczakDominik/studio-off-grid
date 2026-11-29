@@ -11,7 +11,7 @@ const Sim = (() => {
   const DAYNAMES = ['niedziela', 'poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek', 'sobota'];
   const MONTHS_G = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'];
 
-  let visible = true, rows = [], P = 6, playing = false, speed = 1, lastT = 0, raf = 0, ctx = null, refs = {}, built = false, paths = {}, dayInfo = null, dragging = false;
+  let visible = true, rows = [], P = 6, playing = false, speed = 1, lastT = 0, raf = 0, ctx = null, refs = {}, built = false, paths = {}, dayInfo = null, dragging = false, seek = null;
   const state = { v: null };
 
   /* ---------- Dane ---------- */
@@ -366,7 +366,8 @@ const Sim = (() => {
   /* ---------- Pętla animacji ---------- */
   function frame(now) {
     const dt = Math.min(.1, (now - lastT) / 1000); lastT = now;
-    if (playing && rows.length) { P += dt * speed / 0.85; if (P >= rows.length) P = 0; }
+    if (seek) { const k = clamp((now - seek.t0) / 430, 0, 1), e = 1 - Math.pow(1 - k, 3); P = lerp(seek.from, seek.to, e); if (k >= 1) seek = null; }
+    else if (playing && rows.length) { P += dt * speed / 0.85; if (P >= rows.length) P = 0; }
     animateDots(dt);
     if (rows.length && visible) drawFrame();
     raf = requestAnimationFrame(frame);
@@ -379,11 +380,12 @@ const Sim = (() => {
     $('play').addEventListener('click', () => play());
     document.querySelectorAll('[data-speed]').forEach(b => b.addEventListener('click', () => { speed = +b.dataset.speed; document.querySelectorAll('[data-speed]').forEach(x => x.classList.toggle('on', x === b)); }));
     const scrub = $('scrub');
-    scrub.addEventListener('input', () => { dragging = true; P = clamp(+scrub.value / 24 * rows.length, 0, rows.length - 0.001); drawFrame(); });
+    scrub.addEventListener('input', () => { seek = null; dragging = true; P = clamp(+scrub.value / 24 * rows.length, 0, rows.length - 0.001); drawFrame(); });
     scrub.addEventListener('change', () => { dragging = false; });
     const tlsvg = $('timeline');
-    const fromEvt = e => { const r = tlsvg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * tl.W; P = clamp((x - tl.x0) / (tl.x1 - tl.x0) * rows.length, 0, rows.length - 0.001); drawFrame(); };
-    tlsvg.addEventListener('pointerdown', e => { dragging = true; tlsvg.setPointerCapture(e.pointerId); fromEvt(e); });
+    const toP = e => { const r = tlsvg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * tl.W; return clamp((x - tl.x0) / (tl.x1 - tl.x0) * rows.length, 0, rows.length - 0.001); };
+    const fromEvt = e => { seek = null; P = toP(e); drawFrame(); };
+    tlsvg.addEventListener('pointerdown', e => { dragging = true; tlsvg.setPointerCapture(e.pointerId); if (REDUCED) fromEvt(e); else seek = { from: P, to: toP(e), t0: performance.now() }; });
     tlsvg.addEventListener('pointermove', e => { if (dragging) fromEvt(e); });
     tlsvg.addEventListener('pointerup', () => { dragging = false; });
     if (REDUCED) playing = false;
