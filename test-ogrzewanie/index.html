@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#eaf7f9">
+<meta name="description" content="Studio Off-Grid: dobierz fotowoltaikę, falownik i magazyn energii, sprawdź zgodność techniczną i policz oszczędność.">
+<title>Studio Off-Grid · test ogrzewania</title>
+<link rel="stylesheet" href="css/app.css?v=1796040187">
+<link rel="stylesheet" href="css/installation-art.css?v=1796040187">
+<link rel="stylesheet" href="css/heating.css?v=1796040187">
+</head>
+<body>
+<a class="skip" href="#s1">Przejdź do konfiguratora</a>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top" aria-label="Studio Off-Grid"><span class="wordmark">STUDIO <b>OFF-GRID</b></span></a>
+    <nav class="nav-steps" aria-label="Kroki">
+      <a href="#s1" data-nav="s1">Dom</a>
+      <a href="#s2" data-nav="s2">Sprzęt</a>
+      <a href="#s3" data-nav="s3">Wynik</a>
+      <a href="#s4" data-nav="s4">Optymalizacja</a>
+    </nav>
+    <div class="nav-act">
+      <button class="btn ghost" id="openAdv" type="button" title="Parametry zaawansowane"><i class="ni" data-ico="gear"></i><span class="lbl"> Zaawansowane</span></button>
+      <button class="btn ghost" id="openCloud" type="button" title="Konto i projekty w chmurze"><i class="ni" data-ico="cloud"></i><span class="lbl"> Konto</span></button>
+      <button class="btn ghost" id="saveProject" type="button" title="Zapisz projekt do pliku JSON"><i class="ni" data-ico="save"></i><span class="lbl"> Zapisz</span></button>
+      <button class="btn ghost" id="importProject" type="button" title="Wczytaj projekt z pliku JSON"><i class="ni" data-ico="upload"></i><span class="lbl"> Wczytaj</span></button>
+      <button class="btn dark" id="print" type="button"><i class="ni" data-ico="pdf"></i><span class="lbl">Raport PDF</span></button>
+      <input class="file" type="file" id="projectFile" accept=".json">
+    </div>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <div class="hero-bg" aria-hidden="true"><img src="assets/img/hero.jpg" alt="" decoding="async"></div>
+  <canvas class="hero-fx" id="heroFx" aria-hidden="true"></canvas>
+  <div class="wrap hero-in">
+    <div class="hero-copy">
+      <h1>Dobierz instalację,<br><span class="grad">która naprawdę do siebie pasuje.</span></h1>
+      <p class="lead">Sprawdzimy, czy panele, falownik i magazyn współpracują technicznie, policzymy ile oszczędzisz i pokażemy na żywo, jak energia płynie przez Twój dom — godzina po godzinie.</p>
+      <div class="hero-cta">
+        <a class="btn big primary" href="#s1">Zacznij dobór <span aria-hidden="true">→</span></a>
+        <a class="btn big glass" href="#sim">Zobacz symulację na żywo</a>
+      </div>
+    </div>
+    <div class="hero-chips" id="heroChips" aria-live="polite"></div>
+  </div>
+</section>
+
+<div class="stepper-wrap">
+  <div class="wrap">
+    <ol class="stepper" id="stepper" aria-label="Postęp">
+      <li data-step="s1"><a href="#s1"><span>Twój dom<small>zużycie i taryfa</small></span></a></li>
+      <li data-step="s2"><a href="#s2"><span>Sprzęt<small>panele · falownik · magazyn</small></span></a></li>
+      <li data-step="s3"><a href="#s3"><span>Wynik<small>symulacja · oszczędność</small></span></a></li>
+      <li data-step="s4"><a href="#s4"><span>Optymalizacja<small>co poprawić</small></span></a></li>
+    </ol>
+    <div class="stepper-bar"><span id="stepBar"></span></div>
+  </div>
+</div>
+
+
+
+<main class="wrap studio" id="studio">
+  <div class="col-main">
+
+    <!-- ===== KROK 1 ===== -->
+    <section class="step" id="s1" aria-labelledby="t1">
+      <div class="sec-head">
+        <div><h2 id="t1">Twój dom i prąd</h2><p>Powiedz, ile prądu zużywasz i jak za niego płacisz. Resztą zajmiemy się my — wartości możesz później doprecyzować.</p></div>
+      </div>
+
+      <div class="card">
+        <h3>Jaki to dom?</h3>
+        <div class="profiles" id="profiles"></div>
+      </div>
+
+      <div class="card usage">
+        <div class="usage-main">
+          <h3>Roczne zużycie prądu</h3>
+          <p class="hint">Znasz je z rachunku? Wpisz. Jeśli nie — zostaw oszacowanie dla wybranego domu.</p>
+          <div class="bigfield">
+            <label class="bf-box" for="annualKwh"><span class="bf-hint">✎ Kliknij i wpisz wartość</span><input type="number" id="annualKwh" min="300" max="60000" step="50" inputmode="numeric" aria-label="Roczne zużycie w kilowatogodzinach"><span class="bf-unit">kWh / rok</span></label>
+          </div>
+          <div class="slider-box">
+            <div class="slider-lab"><b>…albo przesuń suwak</b><span>◀ ▶ lub strzałki na klawiaturze</span></div>
+            <input type="range" id="annualRange" min="800" max="16000" step="100" aria-label="Roczne zużycie — suwak">
+            <div class="slider-scale"><span style="left:0">800</span><span style="left:21%">4 000</span><span style="left:47.4%">8 000</span><span style="left:73.7%">12 000</span><span style="left:100%">16 000 kWh</span></div>
+          </div>
+          <div class="usage-sub" id="usageSub"></div>
+        </div>
+        <div class="usage-side" id="usageSide"></div>
+      </div>
+
+      <div class="two">
+        <div class="card tariff-card">
+          <div class="cg-head"><h3><i class="ico" data-ico="bolt"></i>Taryfa i cena prądu</h3></div>
+          <p class="hint">Cenę za kWh znajdziesz na fakturze (sprzedaż + dystrybucja, brutto). Wpisz sumę opłat zmiennych za energię i dystrybucję; koszty stałe osobno. Stawki i godziny to przykłady — G12w i G13: weekendy i święta w taniej strefie.</p>
+          <div id="tariffSimple" class="fields"></div>
+          <div class="tstrip-wrap"><b>Strefy w dzień roboczy</b><div id="tariffStrip" class="tstrip"></div><div class="tstrip-h"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div><div class="legend"><span><i style="background:#26d7e5"></i>tania</span><span><i style="background:#f0a63b"></i>szczyt</span><span><i style="background:#9fb3b6"></i>pośrednia</span></div></div>
+        </div>
+        <div class="card">
+          <div class="cg-head"><h3><i class="ico" data-ico="grid"></i>Jak ma działać instalacja?</h3></div>
+          <div class="modes" id="modes"></div>
+          <h4>Przyłącze domu <small class="hint">sprawdzisz w umowie z operatorem lub na tablicy rozdzielczej</small></h4>
+          <div class="seg wide" id="phasesSeg" role="group" aria-label="Liczba faz"><button type="button" data-phases="1">1 faza</button><button type="button" data-phases="3">3 fazy</button></div>
+        </div>
+      </div>
+
+      <div class="card loc">
+        <div class="loc-l">
+          <h3>Gdzie mieszkasz?</h3>
+          <p class="hint">Od lokalizacji zależy nasłonecznienie. Wybierz najbliższe miasto.</p>
+          <div class="loc-fields"><div class="field"><label for="citySel">Miejscowość</label><select id="citySel"></select></div><div id="yearField" class="field-slot"></div></div>
+        </div>
+        <div class="loc-r">
+          <div class="datasrc" id="dataSrc"></div>
+                    <div class="row">
+            <button class="btn primary" id="useWeather" type="button">Odśwież pogodę</button>
+            <button class="btn" id="useDemo" type="button">Dane demonstracyjne</button>
+          </div>
+          <div class="status" id="weatherStatus" role="status"></div>
+        </div>
+      </div>
+
+      <div class="card" id="heatCard"></div>
+    </section>
+
+    <!-- ===== KROK 2 ===== -->
+    <section class="step" id="s2" aria-labelledby="t2">
+      <div class="sec-head">
+        <div><h2 id="t2">Dobierz sprzęt — i sprawdź, czy do siebie pasuje</h2><p>Wybierz panele, falownik i magazyn. Po każdej zmianie sprawdzamy napięcia, prądy, moce i typ baterii. Parametry w katalogu są typowe dla danej klasy sprzętu — przy konkretnym modelu wpisz dane z karty katalogowej (⚙ Zaawansowane).</p></div>
+      </div>
+
+      <div class="s2-grid">
+        <div class="s2-left">
+          <div class="card comp-group" id="gPanels">
+            <div class="cg-head"><h3><i class="ico" data-ico="panel"></i>Panele fotowoltaiczne</h3><div class="stepper-num" id="panelCount"></div></div>
+            <div class="optgrid" id="panelOpts"></div>
+            <div class="custom-edit" id="ce-panel"></div>
+            <div class="layout-row"><label for="layoutSel">Układ łańcuchów (stringów)</label><select id="layoutSel"></select><span class="hint" id="layoutInfo"></span></div>
+          </div>
+          <div class="card comp-group" id="gInv">
+            <div class="cg-head"><h3><i class="ico" data-ico="inv"></i>Falownik</h3><button class="btn tiny" id="autoPick" type="button">Podpowiedz zestaw ✦</button></div>
+            <div class="optgrid" id="invOpts"></div>
+            <div class="custom-edit" id="ce-inv"></div>
+          </div>
+          <div class="card comp-group" id="gBat">
+            <div class="cg-head"><h3><i class="ico" data-ico="bat"></i>Magazyn energii</h3><div class="stepper-num" id="batCount"></div></div>
+            <div class="optgrid" id="batOpts"></div>
+            <div class="custom-edit" id="ce-bat"></div>
+            <div class="packinfo" id="packInfo"></div>
+          </div>
+        </div>
+        <div class="s2-right">
+          <div class="card diagram-card"><h3>Schemat połączeń</h3><div id="wiring" role="group" aria-label="Połączenia wybranego zestawu"></div><div class="legend"><span><i class="dot ok"></i>zgodne</span><span><i class="dot warn"></i>uwaga</span><span><i class="dot err"></i>błąd</span></div></div>
+          <div class="card compat-card" id="compatCard"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== KROK 3 ===== -->
+    <section class="step" id="s3" aria-labelledby="t3">
+      <h2 id="t3" class="vh">Wynik</h2>
+      <section class="sim-sec" id="sim" aria-labelledby="simTitle">
+        <div class="sim-top">
+          <div><h2 id="simTitle">Symulacja na żywo <small>wybierz dzień i naciśnij ▶</small></h2></div>
+          <div class="sim-badges"><span class="badge" id="simSource"></span><span class="badge" id="simMode"></span></div>
+        </div>
+        <div class="sim-card">
+          <div class="sim-toolbar">
+            <div class="seg" role="group" aria-label="Scenariusz dnia">
+              <button type="button" data-day="summer">☀ Lato</button>
+              <button type="button" data-day="winter">❄ Zima</button>
+              <button type="button" data-day="worst">⚠ Najtrudniejszy dzień</button>
+            </div>
+            <div class="daycontrol">
+              <button class="btn tiny" id="prevDay" aria-label="Poprzedni dzień" type="button">←</button>
+              <input type="date" id="day" aria-label="Dzień symulacji">
+              <button class="btn tiny" id="nextDay" aria-label="Następny dzień" type="button">→</button>
+            </div>
+            <div class="playctl">
+              <button class="btn play" id="play" type="button" aria-label="Odtwarzaj lub zatrzymaj"><span id="playIco" style="display:grid;place-items:center"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" style="display:block;margin-left:2px"><path d="M7.2 4.6a1 1 0 0 1 1.5-.86l11 6.9a1 1 0 0 1 0 1.72l-11 6.9a1 1 0 0 1-1.5-.86z"/></svg></span></button>
+              <div class="seg small" role="group" aria-label="Prędkość">
+                <button type="button" data-speed="1" class="on">1×</button>
+                <button type="button" data-speed="2">2×</button>
+                <button type="button" data-speed="4">4×</button>
+              </div>
+            </div>
+          </div>
+          <div class="sim-grid">
+            <div class="sim-left">
+              <div class="scene-wrap">
+                <div id="scene" class="scene" role="img" aria-label="Animowana scena przepływu energii: panele, falownik, magazyn, dom i sieć">
+                  <canvas id="sceneCv"></canvas>
+                  <div class="sc-hud sc-time"><div class="sc-row"><b id="clock">06:00</b><span id="dateTxt"></span></div><span class="sc-chip"><i id="zoneDot"></i><span id="zoneTxt"></span></span></div>
+                  <div class="sc-hud sc-wx"><span id="cloudTxt"></span><small id="sunTxt"></small></div>
+                  <div class="sc-tag" data-tag="pv" style="left:9.8%;top:76.5%"><span class="tn">Panele</span><b class="tv"></b><small class="ts"></small></div>
+                  <div class="sc-tag" data-tag="inv" style="left:49.3%;top:31%"><span class="tn">Falownik</span><b class="tv"></b><small class="ts"></small></div>
+                  <div class="sc-tag" data-tag="house" style="left:84.3%;top:24.5%"><span class="tn">Dom</span><b class="tv"></b><small class="ts"></small></div>
+                  <div class="sc-tag" data-tag="bat" style="left:83%;top:85.5%"><span class="tn">Magazyn</span><b class="tv"></b><small class="ts"></small></div>
+                  <div class="sc-tag" data-tag="grid" style="left:18.3%;top:92%"><span class="tn">Sieć</span><b class="tv"></b><small class="ts"></small></div>
+                </div>
+                <div class="scene-narr" id="narr" aria-live="off"></div>
+              </div>
+              <div class="daystats" id="dayStats"></div>
+            </div>
+            <div class="sim-right">
+              <div class="tl-card">
+                <div class="tl-title">Doba godzina po godzinie <small>kliknij wykres lub przeciągnij suwak</small></div>
+                <div class="timeline-wrap">
+                  <svg id="timeline" viewBox="0 0 520 250" role="img" aria-label="Wykres doby: produkcja, zużycie, pobór z sieci i stan magazynu"></svg>
+                  <input type="range" id="scrub" min="0" max="23.99" step="0.01" value="6" aria-label="Godzina doby">
+                  <div class="tl-read" id="tlRead"></div>
+                  <div class="tl-legend"><span><i style="background:#26d7e5"></i>Produkcja paneli</span><span><i style="background:#2a5d6b"></i>Zużycie domu</span><span><i style="background:#f0a63b"></i>Pobór z sieci</span><span><i style="background:#7ad07a"></i>Naładowanie magazynu</span><span><i class="zone"></i>Tania strefa</span></div>
+                </div>
+              </div>
+              <div class="dbal" id="dayBal"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <div id="alerts"></div>
+      <div class="card summary">
+        <div class="kpis" id="kpis"></div>
+        <div class="sum-two">
+          <div><h3>Rachunek za prąd: przed i po</h3><div id="billCompare"></div></div>
+          <div><h3>Dokąd trafia energia z paneli?</h3><div id="pvSplit"></div></div>
+        </div>
+      </div>
+      <div class="card" id="heatResult" hidden></div>
+      <div class="card"><div class="card-top"><div><h3>Rok w energii</h3><p class="hint">Produkcja, zużycie i pobór z sieci w kolejnych miesiącach.</p></div><span class="badge" id="sourceBadge"></span></div><div class="legend"><span><i style="background:#26d7e5"></i>Produkcja PV</span><span><i style="background:#2a5d6b"></i>Zużycie domu</span><span><i style="background:#f0a63b"></i>Pobór z sieci</span><span><i style="background:#e0584a"></i>Braki zasilania</span></div><svg class="chart" id="monthly" viewBox="0 0 760 250" role="img" aria-label="Wykres miesięczny"></svg></div>
+    </section>
+
+    <!-- ===== KROK 4 ===== -->
+    <section class="step" id="s4" aria-labelledby="t4">
+      <div class="sec-head">
+        <div><h2 id="t4">Optymalizacja: co poprawić</h2><p>Porady, mapa opłacalności i porównanie z alternatywami.</p></div>
+      </div>
+      <div class="card"><h3>Porady dla Twojego zestawu</h3><div id="advice" class="advice"></div></div>
+      <div class="card map-card">
+        <div class="card-top"><div><h3>Mapa opłacalności</h3><p class="hint" id="mapHint">Sprawdzamy wszystkie kombinacje liczby paneli i wielkości magazynu na wybranym falowniku — tylko takie, które do siebie pasują.</p></div><button class="btn" id="mapRun" type="button">Przelicz mapę</button></div>
+        <div class="map-progress" id="mapProg"><span></span></div>
+        <div id="mapRec"></div>
+        <div class="heat-wrap"><div class="axis-y"><span>Magazyn energii (pojemność)</span></div><div class="heat-y" id="heatY"></div><div class="heat" id="heat" role="grid" aria-label="Mapa opłacalności"></div></div>
+        <div class="heat-x" id="heatX"></div>
+        <div class="axis-x"><span>Liczba paneli (moc instalacji)</span></div>
+        <div class="legend" id="heatLegend"></div>
+      </div>
+      <div class="two">
+        <div class="card"><h3>Porównanie wariantów</h3><div class="tablewrap"><table id="scenarios"></table></div><p class="hint">Ten sam dom i ta sama taryfa. „Rachunek za prąd” to roczny koszt energii z sieci razem z opłatami stałymi. Oszczędność = rachunek domu bez instalacji minus rachunek w danym wariancie.</p></div>
+        <div class="card"><h3>Czy inna taryfa się opłaci?</h3><div class="tablewrap"><table id="tariffCompare"></table></div><p class="hint">Pokazuje, ile wynosiłby roczny rachunek za prąd (z opłatami stałymi) w każdej taryfie: najpierw dla domu bez instalacji, potem z Twoją instalacją. ★ = najtańsza taryfa dla Twojego zestawu. To nie jest koszt inwestycji, tylko roczny rachunek. Orientacyjnie, przy tych samych stawkach — zweryfikuj z ofertą sprzedawcy.</p></div>
+      </div>
+      <div class="card"><div class="card-top"><div><h3>Finanse w horyzoncie inwestycji</h3><p class="hint">Skumulowany przepływ pieniężny z uwzględnieniem wzrostu cen, degradacji i wymiany magazynu.</p></div><button class="btn tiny" id="exportCSV" type="button">Eksport godzinowy CSV ↓</button></div><div class="fin-grid"><svg class="chart" id="financeChart" viewBox="0 0 640 230" role="img" aria-label="Wykres skumulowanego NPV"></svg><div id="costTable"></div></div><div id="financeStats"></div></div>
+      <div class="card"><details><summary>Szczegóły techniczne i niezawodność</summary><div id="reliability" class="metricgrid"></div></details></div>
+    </section>
+
+    <section class="step slim" id="info">
+      <div class="card"><details><summary>Metodologia, założenia i ograniczenia</summary>
+        <div class="prose" id="method"></div></details></div>
+    </section>
+  </div>
+
+  <aside class="rail" id="rail" aria-label="Podsumowanie na żywo">
+    <div class="rail-in">
+      <div class="rail-card" id="railCard"></div>
+    </div>
+  </aside>
+</main>
+
+<footer class="footer">
+  <div class="wrap foot-in">
+    <span>Studio Off-Grid v0.3 · model orientacyjny — nie jest ofertą ani projektem elektrycznym</span>
+    <span>Open-Meteo · JRC PVGIS · kwoty brutto</span>
+  </div>
+</footer>
+
+<!-- ===== Panel zaawansowany ===== -->
+<div class="drawer-back" id="drawerBack" hidden></div>
+<aside class="drawer" id="drawer" aria-label="Ustawienia zaawansowane" aria-hidden="true">
+  <div class="drawer-head"><h2>Ustawienia zaawansowane</h2><button class="btn tiny" id="closeAdv" type="button" aria-label="Zamknij">✕</button></div>
+  <nav class="dtabs" id="dtabs" role="tablist">
+    <button role="tab" data-tab="d-install" class="on">Instalacja</button>
+    <button role="tab" data-tab="d-bat">Magazyn</button>
+    <button role="tab" data-tab="d-load">Odbiorniki</button>
+    <button role="tab" data-tab="d-money">Ekonomia</button>
+  </nav>
+  <div class="drawer-body">
+    <section id="d-install" class="dsec">
+      <p class="hint">Geometria dachu i straty. Parametry paneli, falownika i baterii zmienisz niżej, wpisując wartości z karty katalogowej.</p>
+      <div id="instFields" class="fields"></div>
+      <h4>Własne parametry komponentów (z karty katalogowej)</h4>
+      <div id="customParams"></div>
+    </section>
+    <section id="d-bat" class="dsec" hidden>
+      <div id="batFields" class="fields"></div>
+      <label class="check"><input type="checkbox" data-key="gridCharge"> Ładuj magazyn z sieci w taniej strefie (hybryda, taryfy G12/G12w/G13)</label>
+      <p class="hint">Bateria rozładowuje się wtedy w droższych strefach. To prosta heurystyka — nie zawsze się opłaca.</p>
+    </section>
+    <section id="d-load" class="dsec" hidden>
+      <div id="loadFields" class="fields"></div>
+      <div class="row"><button class="btn tiny" id="addDevice" type="button">+ Urządzenie</button>
+        <select id="presetSel" aria-label="Dodaj z katalogu"></select></div>
+      <div id="devices"></div>
+      <div class="row"><button class="btn tiny" id="loadCSV" type="button">Import godzinowy CSV</button><button class="btn tiny" id="clearCSV" type="button">Użyj urządzeń</button><input type="file" accept=".csv,.txt" id="loadFile" class="file"></div>
+      <div class="hint" id="loadInfo"></div>
+    </section>
+    <section id="d-money" class="dsec" hidden>
+      <p class="hint">Ceny paneli, falownika i magazynu wpisujesz w kroku „Sprzęt” (wybrany model lub „＋ Własny…”). Tutaj ustawiasz tylko to, czego tam nie ma. Pola „Montaż” i „Koszt wymiany” są domyślnie 0 — wpisz kwotę, jeśli chcesz je uwzględnić (puste pole = wartość szacowana automatycznie).</p>
+      <div id="moneyFields" class="fields"></div>
+    </section>
+  </div>
+</aside>
+
+<div class="drawer-back" id="cloudBack" hidden></div>
+<aside class="cloud-modal" id="cloud" hidden role="dialog" aria-label="Konto i projekty">
+  <div class="drawer-head"><h2>Konto i projekty</h2><button class="btn tiny" id="closeCloud" type="button" aria-label="Zamknij">✕</button></div>
+  <div class="cloud-body">
+    <section id="cAuth">
+      <h3 id="cTitle">Zaloguj się</h3>
+      <p class="hint">Zapisuj zestawy w chmurze i wracaj do nich z dowolnego urządzenia.</p>
+      <form id="cForm" class="cform">
+        <div class="field"><label for="cEmail">E-mail</label><input id="cEmail" type="email" autocomplete="email" required></div>
+        <div class="field" id="cPassRow"><label for="cPass">Hasło (min. 8 znaków)</label><input id="cPass" type="password" autocomplete="current-password" minlength="8"></div>
+        <button class="btn primary" id="cGo" type="submit">Zaloguj</button>
+      </form>
+      <div class="status" id="cStatus" role="status"></div>
+      <p class="hint" id="cSwitch"></p>
+    </section>
+    <section id="cApp" hidden>
+      <div class="cuser"><span id="cUser"></span><button class="btn tiny" id="cLogout" type="button">Wyloguj</button></div>
+      <div class="field"><label for="cName">Nazwa projektu</label><input id="cName" type="text" maxlength="120"></div>
+      <button class="btn primary" id="cSave" type="button">Zapisz w chmurze</button>
+      <h4>Twoje projekty</h4>
+      <ul class="clist" id="cList"></ul>
+    </section>
+  </div>
+</aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="print-only" id="printSummary"></div>
+
+<script src="js/engine.js?v=1796040187"></script>
+<script src="js/heating.js?v=1796040187"></script>
+<script src="js/catalog.js?v=1796040187"></script>
+<script src="js/compat.js?v=1796040187"></script>
+<script src="js/insights.js?v=1796040187"></script>
+<script src="js/icons.js?v=1796040187"></script>
+<script src="js/scene.js?v=1796040187"></script>
+<script src="js/fx.js?v=1796040187"></script>
+<script src="js/sim.js?v=1796040187"></script>
+<script src="js/ui-core.js?v=1796040187"></script>
+<script src="js/installation-art.js?v=1796040187"></script>
+<script src="js/ui-steps.js?v=1796040187"></script>
+<script src="js/ui-results.js?v=1796040187"></script>
+<script src="js/cloud.js?v=1796040187"></script>
+<script src="js/heating-ui.js?v=1796040187"></script>
+<script src="js/boot.js?v=1796040187"></script>
+</body>
+</html>
