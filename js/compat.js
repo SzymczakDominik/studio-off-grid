@@ -149,7 +149,7 @@ function effective(c) {
     e.etaC = bat.etaC; e.etaD = bat.etaD;
   } else { e.capacity = 0; e.charge = 0; e.discharge = 0; }
   const ac = autoCosts(c, p, inv, bat, pk, u);
-  if (c.autoCost) Object.assign(e, ac);
+  if (c.autoCost) { Object.assign(e, ac); if (Number.isFinite(c.otherCostUser)) e.otherCost = c.otherCostUser; if (Number.isFinite(c.replaceCostUser) && e.batCost > 0) e.replaceCost = c.replaceCostUser; }
   else if (c.costRef && c.costRef.panels >= 0 && c.costRef.bat >= 0) {
     /* ręczne ceny dotyczą zestawu z chwili wpisania (costRef) — skalujemy je proporcjonalnie do liczby paneli i modułów */
     const rc = { ...c, panels: c.costRef.panels, batCount: c.costRef.bat, series: 0 }, ru = batteryUsable(rc), a1 = autoCosts(rc, p, inv, bat, ru.pk, ru);

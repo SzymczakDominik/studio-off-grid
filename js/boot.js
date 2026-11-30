@@ -9,6 +9,7 @@ function handleNumberInput(el) {
     if (k === 'autoCost' && !el.checked) c.costRef = costRefNow(c);
   }
   else if (el.type === 'number') {
+    if (el.value === '' && k.endsWith('User')) { c[k] = null; schedule(); return true; }
     if (el.value === '' || !Number.isFinite(el.valueAsNumber)) return true;
     let v = clamp(el.valueAsNumber, +el.min, +el.max); if (el.step === '1') v = Math.round(v); c[k] = v;
   } else c[k] = el.value;

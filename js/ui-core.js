@@ -19,7 +19,7 @@ const schema = {
   batFields: [['socMin', 'Minimalny stan naładowania (%)', 0, 100, 1], ['socMax', 'Maksymalny stan naładowania (%)', 0, 100, 1]],
   loadFields: [['baseW', 'Stałe obciążenie poza listą (W)', 0, 10000, 1]],
   tariffFields: [['tariff', 'Grupa taryfowa', [['G11', 'G11 · całodobowa'], ['G12', 'G12 · dwie strefy'], ['G12w', 'G12w · weekendowa'], ['G13', 'G13 · trzy strefy (przykład)']]], ['fixed', 'Koszty stałe (zł/mies.)', 0, 1000, .01], ['flat', 'Cena G11 (zł/kWh)', 0, 20, .01], ['cheap', 'Strefa tania (zł/kWh)', 0, 20, .01], ['peak', 'Szczyt (zł/kWh)', 0, 20, .01], ['mid', 'Strefa pośrednia (zł/kWh)', 0, 20, .01], ['nightStart', 'Tania noc od (h)', 0, 23, 1], ['nightEnd', 'Tania noc do (h)', 0, 24, 1], ['dayStart', 'Tania w dzień od (h)', 0, 23, 1], ['dayEnd', 'Tania w dzień do (h)', 0, 24, 1], ['morningStart', 'G13 pośrednia od (h)', 0, 23, 1], ['morningEnd', 'G13 pośrednia do (h)', 0, 24, 1], ['winterStart', 'G13 zimą szczyt od (h)', 0, 23, 1], ['winterEnd', 'G13 zimą szczyt do (h)', 0, 24, 1], ['summerStart', 'G13 latem szczyt od (h)', 0, 23, 1], ['summerEnd', 'G13 latem szczyt do (h)', 0, 24, 1]],
-  moneyFields: [['pvCost', 'Panele + falownik (zł)', 0, 1e7, 100], ['batCost', 'Magazyn (zł)', 0, 1e7, 100], ['otherCost', 'Montaż i pozostałe (zł)', 0, 1e7, 100], ['grant', 'Dotacja (zł)', 0, 1e7, 100], ['service', 'Serwis (zł/rok)', 0, 1e5, 10], ['priceGrowth', 'Wzrost cen prądu (%/rok)', -20, 50, .1], ['degrade', 'Spadek korzyści (%/rok)', 0, 30, .1], ['discount', 'Stopa dyskontowa (%)', 0, 50, .1], ['horizon', 'Horyzont (lat)', 1, 40, 1], ['replaceYear', 'Rok wymiany magazynu (0 = brak)', 0, 40, 1], ['replaceCost', 'Koszt wymiany (zł)', 0, 1e6, 100]],
+  moneyFields: [['otherCostUser', 'Montaż i pozostałe (zł)', 0, 1e7, 100], ['replaceCostUser', 'Koszt wymiany magazynu (zł)', 0, 1e6, 100], ['grant', 'Dotacja (zł)', 0, 1e7, 100], ['service', 'Serwis (zł/rok)', 0, 1e5, 10], ['priceGrowth', 'Wzrost cen prądu (%/rok)', -20, 50, .1], ['degrade', 'Spadek korzyści (%/rok)', 0, 30, .1], ['discount', 'Stopa dyskontowa (%)', 0, 50, .1], ['horizon', 'Horyzont (lat)', 1, 40, 1], ['replaceYear', 'Rok wymiany magazynu (0 = brak)', 0, 40, 1]],
   weatherFields: [['lat', 'Szerokość geogr.', -90, 90, .01], ['lon', 'Długość geogr.', -180, 180, .01], ['year', 'Rok historyczny', 2005, new Date().getFullYear() - 1, 1]]
 };
 const EXTRA = [['panels', 0, 200, 1], ['series', 0, 200, 1], ['batCount', 0, 24, 1], ['loadScale', .05, 20, 0], ['annualTarget', 0, 100000, 0], ['tMin', -40, 5, 1]];
@@ -55,9 +55,10 @@ function cleanConfig(o) {
   for (const [k, a, b] of EXTRA) if (typeof o[k] === 'number' && Number.isFinite(o[k])) v[k] = clamp(o[k], a, b);
   for (const k of INTEGERS) v[k] = Math.round(v[k]);
   if (o.mode === 'off' || o.mode === 'hybrid') v.mode = o.mode;
-  v.gridCharge = !!o.gridCharge; v.autoCost = o.autoCost === undefined ? true : !!o.autoCost;
+  v.gridCharge = !!o.gridCharge; v.autoCost = true;
+  for (const k of ['otherCostUser', 'replaceCostUser']) v[k] = o[k] !== null && o[k] !== undefined && o[k] !== '' && Number.isFinite(Number(o[k])) ? clamp(Number(o[k]), 0, 1e7) : null;
   v.costRef = o.costRef && Number.isFinite(+o.costRef.panels) && Number.isFinite(+o.costRef.bat) ? { panels: Math.max(0, +o.costRef.panels), bat: Math.max(0, +o.costRef.bat), price: o.costRef.price && typeof o.costRef.price === 'object' ? ['panel', 'inv', 'bat'].reduce((a, k) => (Number.isFinite(+o.costRef.price[k]) ? (a[k] = +o.costRef.price[k], a) : a), {}) : undefined } : null;
-  if (!v.autoCost && !v.costRef) v.costRef = { panels: Math.max(0, Math.round(+o.panels) || 0), bat: Math.max(0, Math.round(+o.batCount) || 0) };
+  if (false) v.costRef = { panels: Math.max(0, Math.round(+o.panels) || 0), bat: Math.max(0, Math.round(+o.batCount) || 0) };
   if (catalog.panels.some(x => x.id === o.panelId)) v.panelId = o.panelId;
   if (catalog.inverters.some(x => x.id === o.invId)) v.invId = o.invId;
   if (catalog.batteries.some(x => x.id === o.batId)) v.batId = o.batId;
@@ -144,18 +145,16 @@ function renderAdvanced() {
   $('loadFields').innerHTML = schema.loadFields.map(s => fieldHTML(s, 'a')).join('');
   $('moneyFields').innerHTML = schema.moneyFields.map(s => fieldHTML(s, 'a')).join('');
   document.querySelectorAll('#drawer [data-key="gridCharge"]').forEach(el => el.checked = c.gridCharge);
-  document.querySelectorAll('#drawer [data-key="autoCost"]').forEach(el => el.checked = c.autoCost);
   $('presetSel').innerHTML = '<option value="">Dodaj z katalogu…</option>' + Object.values(presets).map(p => `<option value="${p.key}">${esc(p.name)}</option>`).join('');
   renderDevices(); renderCustom(); tariffVisibility(); syncFields();
 }
 function syncFields() {
-  const mr = $('moneyRef'); if (mr) mr.textContent = c.autoCost ? '' : (c.costRef ? `Ręczne ceny dotyczą zestawu: ${c.costRef.panels} paneli i ${c.costRef.bat} modułów magazynu. Zmiana ich liczby przelicza koszty proporcjonalnie.` : 'Ręczne ceny są stałe — nie zależą od liczby paneli i modułów.');
   document.querySelectorAll('[data-key]').forEach(el => {
     if (el === document.activeElement) return;
     const k = el.dataset.key;
     if (el.type === 'checkbox') el.checked = !!c[k]; else if (el.value !== String(c[k]) && c[k] !== undefined) el.value = c[k];
   });
-  document.querySelectorAll('#moneyFields input').forEach(el => { if (['pvCost', 'batCost', 'otherCost', 'replaceCost'].includes(el.dataset.key)) { el.disabled = c.autoCost; if (last && c.autoCost) el.value = Math.round(last.e[el.dataset.key]); } });
+  document.querySelectorAll('#moneyFields input').forEach(el => { const m = { otherCostUser: 'otherCost', replaceCostUser: 'replaceCost' }[el.dataset.key]; if (m && last) el.placeholder = 'auto: ' + Math.round(last.e[m]); });
 }
 function renderDevices() {
   const fd = (d, i, k, label, min, max, step) => `<div class="field"><label for="d-${i}-${k}">${label}</label><input id="d-${i}-${k}" type="number" min="${min}" max="${max}" step="${step}" data-i="${i}" data-d="${k}" value="${d[k]}"></div>`;
