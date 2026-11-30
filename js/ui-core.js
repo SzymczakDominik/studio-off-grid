@@ -56,7 +56,7 @@ function cleanConfig(o) {
   for (const k of INTEGERS) v[k] = Math.round(v[k]);
   if (o.mode === 'off' || o.mode === 'hybrid') v.mode = o.mode;
   v.gridCharge = !!o.gridCharge; v.autoCost = true;
-  for (const k of ['otherCostUser', 'replaceCostUser']) v[k] = o[k] !== null && o[k] !== undefined && o[k] !== '' && Number.isFinite(Number(o[k])) ? clamp(Number(o[k]), 0, 1e7) : null;
+  for (const k of ['otherCostUser', 'replaceCostUser']) v[k] = o[k] === undefined ? 0 : o[k] !== null && o[k] !== '' && Number.isFinite(Number(o[k])) ? clamp(Number(o[k]), 0, 1e7) : null;
   v.costRef = o.costRef && Number.isFinite(+o.costRef.panels) && Number.isFinite(+o.costRef.bat) ? { panels: Math.max(0, +o.costRef.panels), bat: Math.max(0, +o.costRef.bat), price: o.costRef.price && typeof o.costRef.price === 'object' ? ['panel', 'inv', 'bat'].reduce((a, k) => (Number.isFinite(+o.costRef.price[k]) ? (a[k] = +o.costRef.price[k], a) : a), {}) : undefined } : null;
   if (false) v.costRef = { panels: Math.max(0, Math.round(+o.panels) || 0), bat: Math.max(0, Math.round(+o.batCount) || 0) };
   if (catalog.panels.some(x => x.id === o.panelId)) v.panelId = o.panelId;

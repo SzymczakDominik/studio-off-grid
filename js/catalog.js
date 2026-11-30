@@ -110,7 +110,7 @@ function profileDevices(p) { return p.keys.map(k => JSON.parse(JSON.stringify(pr
 /* ---------- Ustawienia domyślne ---------- */
 const defaults = {
   /* wybór sprzętu i układ */
-  panelId: 'p450', panels: 12, series: 0, invId: 'h5', batId: 'lv5', batCount: 2, autoCost: true, costRef: null, otherCostUser: null, replaceCostUser: null, tMin: -20, roofM2: 0, housePhases: 1, profile: 'house', loadScale: 1, annualTarget: 0, city: 'krk', customPanel: null, customInv: null, customBat: null,
+  panelId: 'p450', panels: 12, series: 0, invId: 'h5', batId: 'lv5', batCount: 2, autoCost: true, costRef: null, otherCostUser: 0, replaceCostUser: 0, tMin: -20, roofM2: 0, housePhases: 1, profile: 'house', loadScale: 1, annualTarget: 0, city: 'krk', customPanel: null, customInv: null, customBat: null,
   /* pola silnika (nadpisywane z katalogu przez effective()) */
   watts: 450, inverter: 5, tilt: 35, azimuth: 0, loss: 14, tempCoef: -0.35, standby: 25, mode: 'hybrid', capacity: 10, socMin: 10, socMax: 95, charge: 3, discharge: 3, etaC: 95, etaD: 95, gridCharge: false, baseW: 105,
   devices: [presets.fridge, presets.cook, presets.lights, presets.water, presets.wash],
