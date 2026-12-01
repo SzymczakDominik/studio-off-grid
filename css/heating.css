@@ -1,0 +1,65 @@
+/* Ogrzewanie — wersja testowa */
+.heat-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.heat-body{margin-top:14px;display:grid;gap:14px}
+.heat-body .seg.wide{max-width:560px}
+.heat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px 18px;align-items:start}
+.heat-grid .field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.heat-grid .field label{margin:0;min-height:2.5em;display:flex;align-items:flex-end;line-height:1.25}
+.heat-grid .field input{height:42px}
+.heat-grid .field .fh{color:var(--muted);font-size:12px;line-height:1.3;min-height:2.6em}
+.heat-body section{display:grid;gap:10px}
+.heat-body h4{margin:6px 0 0}
+.heat-body .check{display:flex;gap:8px;align-items:flex-start}
+.heat-body details{background:var(--bg-2);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.heat-body summary{cursor:pointer;font-weight:750}
+.heat-note{font-size:13px;color:var(--muted);margin:0}
+.heat-cmp{width:100%;border-collapse:collapse;margin:10px 0}
+.heat-cmp th,.heat-cmp td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right}
+.heat-cmp th:first-child,.heat-cmp td:first-child{text-align:left}
+.heat-cmp thead th{font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}
+.heat-cmp td.hi{background:var(--ok-bg);font-weight:800}
+.heat-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}
+.heat-kpis div{background:var(--bg-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.heat-kpis b{display:block;font-size:20px;letter-spacing:-.02em}
+.heat-kpis small{color:var(--muted)}
+.hm{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end;height:190px;margin-top:10px}
+.hm-col{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:11.5px}
+.hm-bar{position:relative;flex:1;display:flex;align-items:flex-end;background:repeating-linear-gradient(0deg,transparent 0 24%,rgba(0,0,0,.04) 24% 25%);border-radius:6px 6px 0 0}
+.hm-bar span{display:block;width:100%;background:var(--cyan);border-radius:5px 5px 0 0;min-height:0}
+.hm-col b{font-size:12px;margin-bottom:3px}.hm-col small{color:var(--muted);margin-top:4px}
+.hm-col.gap b{color:var(--red)}
+@media(max-width:640px){.hm{gap:3px}.hm-col{font-size:10px}.hm-col b{font-size:10px}}
+.heat-sim{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:12px}
+.hs-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.hs-boiler{font-size:12.5px;font-weight:750;padding:3px 10px;border-radius:999px;background:var(--warn-bg);color:#8a5a00}
+.hs-boiler.off{background:var(--ok-bg);color:#1c6b45}
+.hs-body{display:flex;gap:14px;align-items:center;margin-top:8px}
+.hs-tank{width:78px;flex:none}
+.hs-rows{flex:1;min-width:0;display:grid;gap:4px}
+.hs-r{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:3px 0;border-bottom:1px dashed var(--line)}
+.hs-r.on b{color:#c8402f}
+.hs-line{width:100%;height:54px;margin-top:6px;background:var(--bg-2);border-radius:8px}
+.sc-tag.hide{display:none}
+
+/* tryb „same maty” (bez bufora): etykieta pod domem */
+.sc-tag.mo{left:71.5%!important;top:77%!important}
+
+/* kroki formularza ogrzewania */
+.heat-switch{background:var(--bg-2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;align-items:center}
+.hstep{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;gap:12px!important}
+.hstep>header{display:flex;gap:12px;align-items:flex-start}
+.hstep .hn{flex:none;width:28px;height:28px;border-radius:50%;background:var(--cyan);color:#fff;font-weight:800;display:grid;place-items:center;font-size:14px}
+.hstep h4{margin:0}.hsub{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.heat-body .check span{display:flex;flex-direction:column;gap:2px}.heat-body .check small{color:var(--muted);font-size:12.5px;font-weight:400}
+.hopt{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:10px;background:var(--bg-2)}
+.hopt.on{background:#fff;border-color:var(--cyan)}
+.hpower{display:grid;gap:10px;border-top:1px dashed var(--line);padding-top:12px}
+.hpower .field{display:flex;flex-direction:column;gap:6px}
+.heat-grid.two{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.hfuel{display:grid;gap:10px;background:var(--bg-2);border-radius:12px;padding:10px 12px;align-content:start}
+.hfuel .field{display:flex;flex-direction:column;gap:5px}.hfuel .field label{min-height:0}
+.hflow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;font-weight:700}
+.hflow span{padding:4px 10px;border-radius:999px;background:var(--ok-bg);border:1px solid var(--line)}
+.hflow span.sun{background:#fff4d6}.hflow span.boil{background:#fde8e4}
+.hflow span.off{opacity:.4;text-decoration:line-through}.hflow i{font-style:normal;color:var(--muted)}
+.heat-lead{font-size:15px;line-height:1.5;background:var(--ok-bg);border-radius:12px;padding:11px 14px;margin:8px 0}

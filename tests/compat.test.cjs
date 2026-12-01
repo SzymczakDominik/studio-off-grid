@@ -1,7 +1,7 @@
 /* Testy kontroli zgodności komponentów, doboru z katalogu i wskaźników. Uruchom: node tests/compat.test.cjs */
 const fs = require('node:fs'); const vm = require('node:vm'); const assert = require('node:assert/strict'); const path = require('node:path');
 const read = f => fs.readFileSync(path.join(__dirname, '..', 'js', f), 'utf8');
-const code = ['engine.js', 'catalog.js', 'compat.js', 'insights.js'].map(read).join('\n');
+const code = ['engine.js', 'heating.js', 'catalog.js', 'compat.js', 'insights.js'].map(read).join('\n');
 const results = vm.runInNewContext(code + String.raw`
 const test = []; const check = (n, p) => test.push([n, !!p]);
 const base = copy => ({ ...defaults, devices: defaults.devices.map(d => ({ ...d })), ...copy });

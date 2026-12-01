@@ -115,5 +115,6 @@ const defaults = {
   watts: 450, inverter: 5, tilt: 35, azimuth: 0, loss: 14, tempCoef: -0.35, standby: 25, mode: 'hybrid', capacity: 10, socMin: 10, socMax: 95, charge: 3, discharge: 3, etaC: 95, etaD: 95, gridCharge: false, baseW: 105,
   devices: [presets.fridge, presets.cook, presets.lights, presets.water, presets.wash],
   tariff: 'G12w', flat: 1.15, cheap: 0.72, peak: 1.36, mid: 1.02, fixed: 35, nightStart: 22, nightEnd: 6, dayStart: 13, dayEnd: 15, morningStart: 7, morningEnd: 13, winterStart: 16, winterEnd: 21, summerStart: 19, summerEnd: 22,
-  pvCost: 18000, batCost: 18000, otherCost: 4500, grant: 0, service: 250, priceGrowth: 3, degrade: 0.7, discount: 5, horizon: 20, replaceYear: 13, replaceCost: 8500, lat: 50.06, lon: 19.94, year: 2023, forecastSOC: 50
+  pvCost: 18000, batCost: 18000, otherCost: 4500, grant: 0, service: 250, priceGrowth: 3, degrade: 0.7, discount: 5, horizon: 20, replaceYear: 13, replaceCost: 8500, lat: 50.06, lon: 19.94, year: 2023, forecastSOC: 50,
+  heat: Heating.defaults()
 };

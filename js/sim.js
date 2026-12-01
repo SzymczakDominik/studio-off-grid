@@ -37,7 +37,10 @@ const Sim = (() => {
       toHouse: demand > 0 ? house * (demand - unmet) / demand : house,
       soc: lerp(socStart, socEnd, fr), idx, fr, row: cur, zone: cur.z, hour: cur.h + fr
     };
-    v.wasted = Math.max(0, v.potential - v.direct - v.chargePV);
+    const hsx = typeof HeatUI !== 'undefined' && HeatUI.sceneState ? HeatUI.sceneState(p, rows) : null;
+    v.heatFlow = hsx ? hsx.flow : 0;
+    v.heatOn = !!hsx; v.heatPct = hsx ? hsx.pct : 0;
+    v.wasted = Math.max(0, v.potential - v.direct - v.chargePV - v.heatFlow);
     return v;
   }
 
@@ -90,13 +93,16 @@ const Sim = (() => {
     tag('pv', 'Panele', kw(v.pv) + ' kW', `z ${kw(kwp)} kWp`, v.wasted > .05 ? 'warn' : '');
     tag('inv', 'Falownik', `${kw(acOut)} / ${kw(lim)} kW`, acOut / lim > 1.001 ? 'przeciążony' : '', acOut / lim > 1.001 ? 'bad' : '');
     tag('bat', 'Magazyn', hasBat ? Math.round(pct) + '%' : '—', !hasBat ? 'brak magazynu' : flowsChg > .05 ? `ładuje się +${kw(flowsChg)} kW` : v.discharge > .05 ? `oddaje −${kw(v.discharge)} kW` : 'czuwa', !hasBat ? 'dim' : pct < 15 ? 'bad' : '');
+    const heatSt0 = typeof HeatUI !== 'undefined' && HeatUI.sceneState ? HeatUI.sceneState(P, rows) : null;
     const l = { h: v.row.h, d: v.row.d };
     const act = (c.devices || []).map(d => ({ n: d.name.replace(/\s*\(.*?\)/, ''), w: deviceLoad(d, l, c.tMin) * (c.loadScale || 1) * 1000 })).filter(x => x.w > 20).sort((a, b) => b.w - a.w)[0];
     tag('house', 'Dom', kw(v.house) + ' kW', dark ? 'brak prądu' : act ? `${act.n.length > 20 ? act.n.slice(0, 19) + '…' : act.n} · ${fmtW(act.w)}` : '', dark ? 'bad' : '');
+    tag('heat', heatSt0 ? (heatSt0.mats ? 'Dom (maty)' : 'Bufor ciepła') : '', heatSt0 ? Math.round(heatSt0.pct) + '%' : '', heatSt0 ? (heatSt0.flow > .05 ? `+${kw(heatSt0.flow)} kW z nadwyżki` : heatSt0.pct >= 98 ? 'pełny, nic nie pobiera' : `${kw(heatSt0.lvl)} / ${kw(heatSt0.cap)} kWh`) : '', heatSt0 ? (heatSt0.mats ? 'mo' : '') : 'hide');
     tag('grid', off ? 'Sieć · odłączona' : 'Sieć', off ? '—' : kw(v.grid) + ' kW', !off && v.grid > .05 ? `płacisz ${(v.grid * price).toFixed(2).replace('.', ',')} zł/h` : '', off ? 'dim' : '');
     /* scena */
     if (visible || !refs.painted) {
-      Scene.paint({ hour: h, sr, ss, cloud: cloudAmt, pv: v.pv, kwp, house: v.house, lit: dark ? 0 : lit, toHouse: v.toHouse, grid: off ? 0 : v.grid, net, soc: pct, off, hasBat });
+      const heatSt = typeof HeatUI !== 'undefined' && HeatUI.sceneState ? HeatUI.sceneState(P, rows) : null;
+      Scene.paint({ heat: heatSt, hour: h, sr, ss, cloud: cloudAmt, pv: v.pv, kwp, house: v.house, lit: dark ? 0 : lit, toHouse: v.toHouse, grid: off ? 0 : v.grid, net, soc: pct, off, hasBat });
       refs.painted = true;
     }
     narrate(v);
@@ -112,6 +118,8 @@ const Sim = (() => {
     else if (v.pv > .05) {
       t = `☀ <b>${h}</b> — panele produkują ${fmt(v.pv)}, dom zużywa ${fmt(v.house)}.`;
       if (v.chargePV > .05) t += ` Nadwyżka ${fmt(v.chargePV)} ładuje magazyn (${Math.round(v.soc)}%).`;
+      if (v.heatFlow > .05) t += ` Nadwyżka ${fmt(v.heatFlow)} grzeje wodę i bufor ciepła.`;
+      if (v.heatOn && v.heatFlow <= .05 && v.wasted > .05) t += v.heatPct >= 98 ? ' Bufor ciepła jest pełny (100%) i nic nie pobiera, bo nie ma dokąd odebrać ciepła: pojemność bufora jest mała w porównaniu z nadwyżką, a ciepło z niego schodzi tylko na CWU i ogrzewanie.' : ' Bufor ciepła nic nie pobiera: brak miejsca w zasobnikach albo ograniczenie mocy grzania (zwiększ moc grzania w kroku 1).';
       if (v.wasted > .05) t += ` ${off ? 'Magazyn pełny —' : 'Nie można oddać do sieci —'} <b style="color:#c8402f">${kw(v.wasted)} kW się marnuje</b>.`;
       if (v.discharge > .05) t += ` Magazyn dokłada ${fmt(v.discharge)}.`;
       if (v.grid - v.chargeGrid > .05) t += ` Resztę (${fmt(v.grid - v.chargeGrid)}) dobiera sieć.`;
@@ -161,19 +169,20 @@ const Sim = (() => {
   function updateStats() {
     const el = $('dayStats'); if (!el || !rows.length) return;
     const sum = k => rows.reduce((a, r) => a + r[k], 0), f = x => (Math.round(x * 10) / 10).toLocaleString('pl-PL');
-    const pvT = sum('pv'), hT = sum('house'), gT = sum('grid'), unmet = sum('unmet'), spill = sum('spill');
+    const pvT = sum('pv'), hT = sum('house'), gT = sum('grid'), unmet = sum('unmet'), spill0 = sum('spill'), heatUsed = typeof HeatUI !== 'undefined' && HeatUI.dayHeat ? HeatUI.dayHeat(rows) : 0, spill = Math.max(0, spill0 - heatUsed);
     const socMin = Math.min(...rows.map(r => r.socPct)), socMax = Math.max(...rows.map(r => r.socPct));
     const selfPct = hT > 0 ? clamp(1 - (gT - sum('chargeGrid') + unmet) / (hT + 0.0001), 0, 1) : 0;
     const items = [['Produkcja dnia', f(pvT) + ' kWh'], ['Zużycie domu', f(hT) + ' kWh'], ['Z sieci', ctx && ctx.mode === 'off' ? '— (off-grid)' : f(gT) + ' kWh'], ['Własna energia', Math.round(selfPct * 100) + '%']];
     if (ctx && ctx.capacity > 0) items.push(['Magazyn (zakres)', Math.round(socMin) + '–' + Math.round(socMax) + '%']);
+    if (heatUsed > .05) items.push(['Na ciepło (CWU/bufor)', f(heatUsed) + ' kWh']);
     if (spill > .05) items.push(['Zmarnowane', f(spill) + ' kWh']);
     if (unmet > .02) items.push(['Brak prądu', f(unmet) + ' kWh']);
     const dir = sum('direct'), dis = sum('discharge'), gH = Math.max(0, gT - sum('chargeGrid')), srcT = dir + dis + gH + unmet;
-    const chg = sum('chargePV'), pvTot = dir + chg + spill;
+    const chg = sum('chargePV'), pvTot = dir + chg + heatUsed + spill;
     const leg = (items2, tot) => tot > 0.01 ? `<span class="dleg">${items2.filter(x => x[1] > 0.005).map(x => `<span><i style="background:${x[2]}"></i>${x[0]}</span>`).join('')}</span>` : '';
     const seg = (items2, tot) => tot > 0.01 ? items2.map(([n, v, col]) => v > 0.005 ? `<span style="flex:${v};background:${col}" title="${n}: ${f(v)} kWh"><i>${v / tot > .24 ? n + ' ' + Math.round(v / tot * 100) + '%' : v / tot > .07 ? Math.round(v / tot * 100) + '%' : ''}</i></span>` : '').join('') : '';
     const bars = `<div><div><small class="dh">Skąd energia dla domu${leg([['Panele', dir, '#26d7e5'], ['Magazyn', dis, '#7ad07a'], ['Sieć', gH, '#f0a63b'], ['Brak', unmet, '#e0584a']], srcT)}</small><div class="dbar">${seg([['Panele', dir, '#26d7e5'], ['Magazyn', dis, '#7ad07a'], ['Sieć', gH, '#f0a63b'], ['Brak', unmet, '#e0584a']], srcT)}</div></div>
-      <div><small class="dh">Dokąd trafia produkcja paneli${leg([['Dom', dir, '#26d7e5'], ['Magazyn', chg, '#7ad07a'], ['Zmarnowane', spill, '#e0584a']], pvTot)}</small><div class="dbar">${seg([['Dom', dir, '#26d7e5'], ['Magazyn', chg, '#7ad07a'], ['Zmarnowane', spill, '#e0584a']], pvTot) || '<span style="flex:1;background:rgba(21,21,21,.09)"><i>brak produkcji</i></span>'}</div></div></div>`;
+      <div><small class="dh">Dokąd trafia produkcja paneli${leg([['Dom', dir, '#26d7e5'], ['Magazyn', chg, '#7ad07a'], ['Ciepło (CWU/bufor)', heatUsed, '#f0a63b'], ['Zmarnowane', spill, '#e0584a']], pvTot)}</small><div class="dbar">${seg([['Dom', dir, '#26d7e5'], ['Magazyn', chg, '#7ad07a'], ['Ciepło (CWU/bufor)', heatUsed, '#f0a63b'], ['Zmarnowane', spill, '#e0584a']], pvTot) || '<span style="flex:1;background:rgba(21,21,21,.09)"><i>brak produkcji</i></span>'}</div></div></div>`;
     const bal = $('dayBal'); if (bal) bal.innerHTML = bars.replace(/^<div>/, '').replace(/<\/div>$/, '');
     el.innerHTML = items.map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('');
   }
@@ -209,5 +218,5 @@ const Sim = (() => {
     if ('IntersectionObserver' in window) new IntersectionObserver(es => { visible = es[0].isIntersecting; lastKey = ''; }).observe($('scene'));
   }
   function refit() { if (rows.length) { buildTimeline(); moveHead(); } }
-  return { init, refit, setContext, setRows, play, setPosition, get playing() { return playing; }, get rows() { return rows; } };
+  return { init, refit, setContext, setRows, play, setPosition, get playing() { return playing; }, get pos() { return P; }, get rows() { return rows; } };
 })();

@@ -9,3 +9,4 @@ jobs:
         with: { node-version: 20 }
       - run: node tests/engine.test.cjs
       - run: node tests/compat.test.cjs
+      - run: node tests/heating.test.cjs
