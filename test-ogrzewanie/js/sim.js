@@ -209,5 +209,5 @@ const Sim = (() => {
     if ('IntersectionObserver' in window) new IntersectionObserver(es => { visible = es[0].isIntersecting; lastKey = ''; }).observe($('scene'));
   }
   function refit() { if (rows.length) { buildTimeline(); moveHead(); } }
-  return { init, refit, setContext, setRows, play, setPosition, get playing() { return playing; }, get rows() { return rows; } };
+  return { init, refit, setContext, setRows, play, setPosition, get playing() { return playing; }, get pos() { return P; }, get rows() { return rows; } };
 })();

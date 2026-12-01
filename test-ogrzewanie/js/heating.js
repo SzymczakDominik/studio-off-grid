@@ -11,8 +11,8 @@ const Heating = (() => {
   const NOFIRE = 0.85;                       // jeśli prąd pokrył ≥85% doby, kocioł nie jest palony
   const CWU_PROFILE = (() => { const p = Array(24).fill(0); for (const h of [6, 7]) p[h] = .175; for (const h of [18, 19, 20, 21, 22]) p[h] = .09; for (let h = 9; h < 18; h++) p[h] += .2 / 9; const s = p.reduce((a, b) => a + b, 0); return p.map(x => x / s); })();
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const DEFAULTS = { on: false, src: 'fuel', coalT: 5, coalPrice: 2000, woodM3: 0, woodPrice: 350, area: 150, std: 120, fuelType: 'coal', persons: 4, summerBurn: true, el: 'heater', bufL: 1000, kw: 6, eta: 70, fuelGrowth: 6, newCost: 0, partial: 60, sell: 0 };
-  const RANGES = { coalT: [0, 100], coalPrice: [0, 10000], woodM3: [0, 200], woodPrice: [0, 2000], area: [20, 1000], persons: [1, 12], bufL: [0, 10000], kw: [0.5, 100], eta: [50, 85], fuelGrowth: [-10, 50], newCost: [0, 1e6], partial: [0, 100], sell: [0, 5] };
+  const DEFAULTS = { on: false, src: 'fuel', coalT: 5, coalPrice: 2000, woodM3: 0, woodPrice: 350, area: 150, std: 120, fuelType: 'coal', persons: 4, summerBurn: true, el: 'heater', bufL: 1000, kw: 6, massK: 7, overheat: 1.5, eta: 70, fuelGrowth: 6, newCost: 0, partial: 75, sell: 0 };
+  const RANGES = { coalT: [0, 100], coalPrice: [0, 10000], woodM3: [0, 200], woodPrice: [0, 2000], area: [20, 1000], persons: [1, 12], bufL: [0, 10000], kw: [0.5, 100], massK: [1, 60], overheat: [0, 4], eta: [50, 85], fuelGrowth: [-10, 50], newCost: [0, 1e6], partial: [0, 100], sell: [0, 5] };
   function defaults() { return { ...DEFAULTS }; }
   function clean(o) {
     const v = defaults(); if (!o || typeof o !== 'object') return v;
@@ -22,7 +22,7 @@ const Heating = (() => {
     if (o.src === 'fuel' || o.src === 'area') v.src = o.src;
     if ([200, 120, 70].includes(o.std)) v.std = o.std;
     if (o.fuelType === 'coal' || o.fuelType === 'wood') v.fuelType = o.fuelType;
-    if (o.el === 'heater' || o.el === 'hp') v.el = o.el;
+    if (o.el === 'heater' || o.el === 'hp' || o.el === 'mats') v.el = o.el;
     return v;
   }
   /* COP: grzałka/maty = 1; pompa ciepła ≈ 2 przy −10 °C, ≈ 3 przy 0 °C, ≈ 3,7 przy 7 °C */
@@ -50,27 +50,29 @@ const Heating = (() => {
     }
     const sumW = days.reduce((a, dy) => { if (!dy.heat) return a; for (let i = dy.i0; i <= dy.i1; i++) a += Math.max(0, TBASE - T[i]); return a; }, 0);
     /* symulacja godzinowa */
-    const cap = bufCap(h), cwuCap = 1.5 * cwuDay, lossB = LOSS_BUF_DAY * Math.max(0, h.bufL) / 1000 / 24, lossC = LOSS_CWU_DAY / 24;
+    const mats = h.el === 'mats', cap = mats ? Math.max(0, h.massK * h.overheat) : bufCap(h), cwuCap = 1.5 * cwuDay, lossB = mats ? 0 : LOSS_BUF_DAY * Math.max(0, h.bufL) / 1000 / 24, lossBld = .04, lossC = LOSS_CWU_DAY / 24;
     let buf = 0, tank = 0;
     const mon = Array.from({ length: 12 }, () => ({ space: 0, cwu: 0, dSpace: 0, dCwu: 0, elec: 0, saved: 0, demand: 0 }));
-    const dayRes = [];
+    const dayRes = [], dayMap = {};
     let elecTotal = 0;
+    const HR = { buf: new Float32Array(n), tank: new Float32Array(n), eC: new Float32Array(n), eS: new Float32Array(n), dS: new Float32Array(n), dC: new Float32Array(n), sp: new Float32Array(n), cw: new Float32Array(n), spill: new Float32Array(n) };
     for (const dy of days) {
       let dem = 0, del = 0, dElec = 0, demS = 0, demC = 0, delS = 0, delC = 0;
       for (let i = dy.i0; i <= dy.i1; i++) {
         const row = rows[i], t = T[i], cp = cop(h.el, t);
         const sp = dy.heat && sumW > 0 ? space * Math.max(0, TBASE - t) / sumW : 0;
         const cw = dy.fuelDay ? cwuDay * CWU_PROFILE[row.h] : 0;
-        buf = Math.max(0, buf - Math.min(buf, lossB)); tank = Math.max(0, tank - Math.min(tank, lossC));
-        let avail = Math.min(Math.max(0, row.spill || 0), h.kw), e = 0;
-        if (dy.fuelDay && cwuCap > 0) { const x = Math.min(avail, Math.max(0, cwuCap - tank) / cp); tank += x * cp; avail -= x; e += x; }
+        buf = mats ? buf * (1 - lossBld) : Math.max(0, buf - Math.min(buf, lossB)); tank = Math.max(0, tank - Math.min(tank, lossC));
+        let avail = Math.min(Math.max(0, row.spill || 0), h.kw), e = 0, eC = 0;
+        if (dy.fuelDay && cwuCap > 0) { const x = Math.min(avail, Math.max(0, cwuCap - tank) / cp); tank += x * cp; avail -= x; e += x; eC = x; }
         if (dy.heat && cap > 0) { const x = Math.min(avail, Math.max(0, cap - buf) / cp); buf += x * cp; avail -= x; e += x; }
         const dc = Math.min(cw, tank); tank -= dc; const ds = Math.min(sp, buf); buf -= ds;
+        HR.buf[i] = buf; HR.tank[i] = tank; HR.eC[i] = eC; HR.eS[i] = e - eC; HR.dS[i] = ds; HR.dC[i] = dc; HR.sp[i] = sp; HR.cw[i] = cw; HR.spill[i] = row.spill || 0;
         dem += sp + cw; del += ds + dc; dElec += e; demS += sp; demC += cw; delS += ds; delC += dc;
       }
       const f = dem > 1e-9 ? del / dem : 0, g = f >= NOFIRE ? 1 : h.partial / 100 * f, savedUseful = g * dem;
       const M = mon[dy.m]; M.space += demS; M.cwu += demC; M.dSpace += delS; M.dCwu += delC; M.elec += dElec; M.saved += savedUseful; M.demand += dem;
-      elecTotal += dElec; dayRes.push({ d: dy.d, dem, del, f, noFire: f >= NOFIRE && dem > 0 });
+      elecTotal += dElec; dayRes.push({ d: dy.d, dem, del, f, noFire: f >= NOFIRE && dem > 0 }); dayMap[dy.d] = { i0: dy.i0, f, dem, noFire: f >= NOFIRE && dem > 0, heat: dy.heat };
     }
     const demandTot = mon.reduce((a, x) => a + x.demand, 0), deliveredTot = mon.reduce((a, x) => a + x.dSpace + x.dCwu, 0), savedUsefulTot = mon.reduce((a, x) => a + x.saved, 0);
     const savedFuelKwh = eta > 0 ? savedUsefulTot / eta : 0, fuelSaving = savedFuelKwh * pricePerKwh, elecCost = elecTotal * h.sell;
@@ -78,7 +80,7 @@ const Heating = (() => {
       months: mon.map(x => ({ ...x, cover: x.demand > 1e-9 ? (x.dSpace + x.dCwu) / x.demand : null, coverCwu: x.cwu > 1e-9 ? x.dCwu / x.cwu : null, coverSpace: x.space > 1e-9 ? x.dSpace / x.space : null })),
       space, cwuYear, demand: demandTot, delivered: deliveredTot, cover: demandTot > 0 ? deliveredTot / demandTot : 0,
       elec: elecTotal, fuelKwh, fuelCost, pricePerKwh, savedFuelKwh, savedFuelPct: fuelKwh > 0 ? savedFuelKwh / fuelKwh : 0, fuelSaving, elecCost, net: fuelSaving - elecCost,
-      noFireDays: dayRes.filter(x => x.noFire).length, heatDays: days.filter(x => x.heat).length, bufCap: cap, avgCop: elecTotal > 0 ? deliveredTot / elecTotal : 0, warnFuelLow: h.src === 'fuel' && fuelKwh > 0 && fuelKwh * eta < cwuYear
+      noFireDays: dayRes.filter(x => x.noFire).length, heatDays: days.filter(x => x.heat).length, bufCap: cap, mats, hourly: HR, dayMap, avgCop: elecTotal > 0 ? deliveredTot / elecTotal : 0, warnFuelLow: h.src === 'fuel' && fuelKwh > 0 && fuelKwh * eta < cwuYear
     };
   }
 

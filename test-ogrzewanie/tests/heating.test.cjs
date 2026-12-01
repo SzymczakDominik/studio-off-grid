@@ -39,5 +39,13 @@ check('finanse: zerowe ogrzewanie = wynik samego prądu (NPV)',(()=>{const z=Hea
 const off=solve({...e,mode:'off'},s,loads),ao=Heating.simulate(off.rows,HC(),outTemp);
 check('off-grid: grzanie tylko z nadwyżki (≤ spill)',ao.elec<=off.rows.reduce((x,y)=>x+y.spill,0)+1e-6);
 check('wynik solve nie zmienia się przez moduł ogrzewania',(()=>{const r2=solve(e,s,loads);return r2.cost===r.cost&&r2.spill===r.spill})());
+const mt=sim({el:'mats'});
+check('maty: pojemność = pojemność cieplna × przegrzanie',Math.abs(mt.bufCap-7*1.5)<1e-9&&mt.mats===true);
+check('maty: prąd ≤ nadwyżka, ciepło ≤ prąd (COP 1)',mt.elec<=sumSpill+1e-6&&mt.delivered<=mt.elec+1e-6&&mt.elec>0);
+check('maty: większe przegrzanie dopuszczalne → nie mniej ciepła',sim({el:'mats',overheat:3}).delivered>=mt.delivered-1e-6);
+check('poziom bufora godzinowo 0…pojemność',(()=>{const b=a.hourly.buf;let mx=0,mn=0;for(const v of b){mx=Math.max(mx,v);mn=Math.min(mn,v)}return mn>=0&&mx<=a.bufCap+1e-3})());
+check('szereg godzinowy: prąd na grzanie ≤ nadwyżka w każdej godzinie',(()=>{for(let i=0;i<rows.length;i++){if(a.hourly.eC[i]+a.hourly.eS[i]>a.hourly.spill[i]+1e-4)return false}return true})());
+check('dayMap: dzień ma indeks startu i udział prądu 0…1',(()=>{const d=a.dayMap['2023-07-15'];return d&&d.i0>=0&&d.f>=0&&d.f<=1.0001})());
+check('clean: typ maty zachowany',Heating.clean({el:'mats'}).el==='mats'&&Heating.clean({overheat:99}).overheat===4);
 test;
 `);for(const [n,p] of result){console.log((p?'PASS ':'FAIL ')+n);assert.ok(p,n)}console.log(result.length+' testów OK');
