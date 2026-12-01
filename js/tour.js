@@ -33,8 +33,9 @@ const Tour = (() => {
     { sel: () => card('#advice'), group: 'Optymalizacja', title: 'Porady', text: 'Podpowiedzi, co zmienić, żeby instalacja była tańsza albo szybciej się zwracała.' },
     { sel: () => q('#s4 .map-card'), group: 'Optymalizacja', title: 'Mapa opłacalności', text: 'Kliknij komórkę, żeby zastosować inną liczbę paneli i wielkość magazynu.' },
     { sel: () => card('#scenarios'), group: 'Optymalizacja', title: 'Porównaj warianty', text: 'Ten sam dom w kilku wariantach, na przykład z magazynem i bez. Widać, który zwraca się najszybciej.' },
-    { sel: () => q('.nav-act'), group: 'Na koniec', title: 'Zapisz i wydrukuj', text: 'Zapisz projekt do pliku, wczytaj go później albo pobierz raport PDF. „Zaawansowane” to dokładniejsze ustawienia.' },
-    { center: true, group: 'Na koniec', title: 'Gotowe', text: 'Przewodnik wrócisz przyciskiem „Jak to działa?” u góry strony.' }
+    { sel: () => q('#openCloud'), group: 'Na koniec', title: 'Załóż konto, żeby nie stracić danych', text: 'Kliknij „Konto” i załóż darmowe konto (e-mail i hasło). Zapiszesz projekty w chmurze i wrócisz do nich z dowolnego urządzenia.' },
+    { sel: () => q('.nav-act'), group: 'Na koniec', title: 'Zapisz i wydrukuj', text: 'Możesz też zapisać projekt do pliku, wczytać go później albo pobrać raport PDF. „Zaawansowane” to dokładniejsze ustawienia.' },
+    { center: true, group: 'Na koniec', title: 'Gotowe', text: 'Pamiętaj o koncie, jeśli chcesz zachować swoje dane. Przewodnik wrócisz przyciskiem „Jak to działa?” u góry strony.' }
   ];
 
   let ov = null, hole = null, tip = null, idx = 0, active = false, raf = 0, lastKey = '', list = [], prevFocus = null;
