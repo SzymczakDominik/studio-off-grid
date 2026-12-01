@@ -9,36 +9,32 @@ const Tour = (() => {
   const visible = e => { if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 4 && r.height > 4 && getComputedStyle(e).visibility !== 'hidden'; };
   /* kroki: sel zwraca element do podświetlenia (null = brak/ukryty → krok pomijany; samo „center” = okno na środku) */
   const STEPS = [
-    { center: true, group: 'Start', title: 'Witaj w Studio Off-Grid', text: 'To krótki przewodnik (ok. 2 minuty) po całym procesie: od danych o domu, przez dobór sprzętu i ogrzewania, po wynik i optymalizację. Podświetlona jest jedna sekcja, reszta strony jest przyciemniona. Przechodź dalej przyciskami albo strzałkami na klawiaturze.' },
-    { sel: () => q('#stepper'), group: 'Start', title: 'Cztery kroki', text: 'Cały proces to: Dom → Sprzęt → Wynik → Optymalizacja. Kliknięcie w pasku przenosi od razu do danej części. Wszystko liczy się na bieżąco, nie ma przycisku „oblicz”.' },
-    { sel: () => card('#profiles'), group: '1 · Twój dom', title: 'Zacznij od typu domu', text: 'Wybierz profil najbliższy Twojej sytuacji (mieszkanie, dom rodzinny, dom z pompą ciepła, auto elektryczne, działka bez sieci). Ustawia typowe urządzenia i zużycie — później możesz to zmienić.' },
-    { sel: () => q('.usage'), group: '1 · Twój dom', title: 'Roczne zużycie prądu', text: 'Znasz zużycie z rachunku? Wpisz je albo przesuń suwak. To najważniejsza dana wejściowa — im dokładniejsza, tym lepszy dobór zestawu.' },
-    { sel: () => q('.tariff-card'), group: '1 · Twój dom', title: 'Taryfa i cena prądu', text: 'Wpisz cenę za kWh z faktury (sprzedaż + dystrybucja, brutto). Przy taryfie wielostrefowej ustaw godziny stref — od tego zależy, czy opłaca się ładować magazyn w tańszej strefie.' },
-    { sel: () => card('#modes'), group: '1 · Twój dom', title: 'Jak ma działać instalacja', text: 'Wybierz, czy dom zostaje podłączony do sieci (z magazynem lub bez), czy ma działać całkowicie bez niej. Wskaż też liczbę faz przyłącza — sprawdzisz ją w umowie z operatorem.' },
-    { sel: () => q('.loc'), group: '1 · Twój dom', title: 'Lokalizacja i pogoda', text: 'Wskaż najbliższą miejscowość — od niej zależą nasłonecznienie i temperatury. „Odśwież pogodę” pobiera dane pogodowe, „Dane demonstracyjne” używa typowego roku.' },
-    { sel: () => q('#heatCard .heat-head'), group: '1 · Ogrzewanie (opcja)', title: 'Ogrzewanie i ciepła woda', text: 'Opcjonalny moduł: sprawdza, ile węgla lub drewna zastąpisz nadwyżką prądu z paneli, która inaczej by przepadła. Włączasz go przełącznikiem po prawej.' },
-    { sel: () => q('#heatCard .heat-body > .hstep:nth-child(1)'), group: '1 · Ogrzewanie (opcja)', title: 'Ile ciepła zużywasz dziś', text: 'Podaj zużycie opału (to najdokładniejsze) albo metraż i standard domu, ceny oraz sprawność kotła. Z tego wyliczamy zapotrzebowanie na ciepło.' },
-    { sel: () => q('#heatCard .heat-body > .hstep:nth-child(2)'), group: '1 · Ogrzewanie (opcja)', title: 'Ciepła woda', text: 'Liczba domowników i to, czy latem palisz w kotle. Ciepła woda przyjmuje nadwyżkę przez cały rok, więc to najpewniejsze źródło oszczędności.' },
-    { sel: () => q('#heatCard .heat-body > .hstep:nth-child(3)'), group: '1 · Ogrzewanie (opcja)', title: 'Co przyjmie nadwyżkę', text: 'Nadwyżka trafia po kolei: zasobnik CWU → maty grzewcze → bufor z wodą. Włącz to, co masz lub planujesz (może być same maty albo sam bufor) i wybierz grzałkę lub pompę ciepła.' },
-    { sel: () => q('#heatCard .heat-body > .hstep:nth-child(4)'), group: '1 · Ogrzewanie (opcja)', title: 'Koszty ogrzewania', text: 'Wpisz koszt bufora, sprzętu i montażu. Dodają się do nakładu na instalację, więc zwrot „prąd + ogrzewanie” jest realistyczny.' },
-    { sel: () => q('#gPanels'), group: '2 · Sprzęt', title: 'Panele fotowoltaiczne', text: 'Wybierz model i liczbę paneli. Liczba jest ograniczona dachem i napięciem falownika — pilnujemy tego na bieżąco.' },
-    { sel: () => q('#gInv'), group: '2 · Sprzęt', title: 'Falownik', text: 'Wybierz falownik albo kliknij „Podpowiedz zestaw ✦” — dobierzemy panele, falownik i magazyn do Twojego zużycia.' },
-    { sel: () => q('#gBat'), group: '2 · Sprzęt', title: 'Magazyn energii', text: 'Magazyn przechowuje nadwyżkę na wieczór i noc. Zmień liczbę modułów albo wybierz brak magazynu — wynik przeliczy się od razu.' },
-    { sel: () => card('#wiring'), group: '2 · Sprzęt', title: 'Schemat połączeń', text: 'Tak zostaną połączone elementy wybranego zestawu.' },
-    { sel: () => q('#compatCard'), group: '2 · Sprzęt', title: 'Kontrola zgodności', text: 'Zielone znaczniki oznaczają, że zestaw do siebie pasuje. Ostrzeżenia mówią o przekroczeniu napięć, prądów lub mocy — obok są przyciski z propozycją naprawy.' },
-    { sel: () => q('#sim .sim-toolbar'), group: '3 · Wynik', title: 'Symulacja na żywo: sterowanie', text: 'Wybierz dzień (lato, zima, najtrudniejszy) albo datę i naciśnij ▶. Możesz przyspieszyć 2× lub 4×.' },
-    { sel: () => q('#scene'), group: '3 · Wynik', title: 'Scena przepływów energii', text: 'Panele, falownik, magazyn, dom i sieć — oraz bufor ciepła przy domu. Linie pokazują przepływy: żółta z paneli, błękitna do domu, zielona do i z magazynu, czerwona na ogrzewanie wody.' },
-    { sel: () => q('#sim .tl-card'), group: '3 · Wynik', title: 'Doba godzina po godzinie', text: 'Produkcja, zużycie i stan magazynu w ciągu doby. Kliknij wykres albo przeciągnij suwak, żeby przeskoczyć do wybranej godziny.' },
-    { sel: () => q('#heatSim'), group: '3 · Wynik', title: 'Bufor ciepła w liczbach', text: 'Ile nadwyżki trafia na grzanie, ile ciepła jest w buforze i matach oraz czy kocioł tego dnia pali.' },
-    { sel: () => q('#s3 .summary'), group: '3 · Wynik', title: 'Rachunek przed i po', text: 'Ile płacisz za prąd bez paneli, a ile po instalacji, oraz dokąd trafia energia z paneli (dom, magazyn, ciepło, zmarnowana).' },
-    { sel: () => q('#heatResult'), group: '3 · Wynik', title: 'Wynik: prąd + ogrzewanie', text: 'Porównanie samego prądu z prądem i ogrzewaniem: roczna oszczędność, nakład, zwrot i zysk w horyzoncie. Pokazuje też, ile opału zastąpiono w kolejnych miesiącach.' },
-    { sel: () => cardWith('#s3 .card h3', 'Rok w energii'), group: '3 · Wynik', title: 'Rok w energii', text: 'Produkcja, zużycie i pobór z sieci w kolejnych miesiącach.' },
-    { sel: () => card('#advice'), group: '4 · Optymalizacja', title: 'Porady dla Twojego zestawu', text: 'Konkretne wskazówki, co zmienić, żeby instalacja była tańsza, pewniejsza albo szybciej się zwracała.' },
-    { sel: () => q('#s4 .map-card'), group: '4 · Optymalizacja', title: 'Mapa opłacalności', text: 'Sprawdzamy wszystkie kombinacje liczby paneli i wielkości magazynu na wybranym falowniku. Kliknij komórkę, żeby zastosować ją w zestawie.' },
-    { sel: () => card('#scenarios'), group: '4 · Optymalizacja', title: 'Porównanie wariantów', text: 'Ten sam dom i ta sama taryfa: z panelami, z magazynem, bez nich. Widać, który wariant daje najniższy rachunek i najszybszy zwrot.' },
-    { sel: () => cardWith('#s4 .card h3', 'Finanse w horyzoncie'), group: '4 · Optymalizacja', title: 'Finanse w horyzoncie inwestycji', text: 'Skumulowany przepływ pieniężny z uwzględnieniem wzrostu cen prądu, degradacji paneli i wymiany magazynu.' },
-    { sel: () => q('.nav-act'), group: 'Na koniec', title: 'Ustawienia, zapis i raport', text: 'Zaawansowane: parametry instalacji, magazynu, obciążeń i finansów. Konto i projekty w chmurze, zapis i wczytanie projektu do pliku oraz raport PDF.' },
-    { center: true, group: 'Na koniec', title: 'To wszystko', text: 'Przewodnik możesz uruchomić ponownie w każdej chwili przyciskiem „Jak to działa?” u góry strony. Powodzenia z doborem!' }
+    { center: true, group: 'Start', title: 'Witaj! Przewodnik w 2 minuty', text: 'Pokażemy, co wpisać i gdzie szukać wyniku. Podświetlona sekcja to ta, którą właśnie omawiamy, reszta jest przyciemniona. Stronę możesz przewijać w trakcie.' },
+    { sel: () => q('#stepper'), group: 'Start', title: 'Cztery kroki', text: 'Idziesz od lewej do prawej: Dom, Sprzęt, Wynik, Optymalizacja. Wynik przelicza się sam po każdej zmianie.' },
+    { sel: () => card('#profiles'), group: 'Dom', title: 'Wybierz typ domu', text: 'Kliknij profil najbliższy Twojej sytuacji. Ustawi typowe urządzenia i zużycie, które potem możesz zmienić.' },
+    { sel: () => q('.usage'), group: 'Dom', title: 'Wpisz zużycie prądu', text: 'Weź roczne zużycie z rachunku i wpisz je albo ustaw suwakiem. To najważniejsza dana, od niej zależy dobór zestawu.' },
+    { sel: () => q('.tariff-card'), group: 'Dom', title: 'Podaj cenę prądu', text: 'Wpisz cenę za 1 kWh z faktury (z dystrybucją, brutto). Przy taryfie z tańszą strefą ustaw jej godziny.' },
+    { sel: () => card('#modes'), group: 'Dom', title: 'Wybierz sposób pracy', text: 'Zdecyduj, czy dom zostaje podłączony do sieci, czy ma działać bez niej. Wskaż też liczbę faz z umowy z operatorem.' },
+    { sel: () => q('.loc'), group: 'Dom', title: 'Wskaż miejscowość', text: 'Wybierz najbliższe miasto, od niego zależy, ile słońca dostaną panele. Na początek wystarczą dane demonstracyjne.' },
+    { sel: () => q('#heatCard .heat-head'), group: 'Ogrzewanie', title: 'Ogrzewasz węglem lub drewnem?', text: 'Ten opcjonalny moduł pokaże, ile opału zaoszczędzisz, grzejąc wodę nadwyżką prądu z paneli. Wyłączysz go przełącznikiem.' },
+    { sel: () => q('#heatCard .heat-body > .hstep:nth-child(1)'), group: 'Ogrzewanie', title: 'Ile ciepła zużywasz', text: 'Wpisz roczne zużycie i cenę opału. Nie znasz zużycia? Wybierz drugą opcję i podaj metraż domu.' },
+    { sel: () => q('#heatCard .heat-body > .hstep:nth-child(2)'), group: 'Ogrzewanie', title: 'Ciepła woda', text: 'Podaj liczbę osób w domu. Wodę grzejemy nadwyżką przez cały rok, więc to najpewniejsza oszczędność.' },
+    { sel: () => q('#heatCard .heat-body > .hstep:nth-child(3)'), group: 'Ogrzewanie', title: 'Czym grzać wodę', text: 'Zaznacz maty grzewcze albo bufor z wodą, albo oba. Wybierz też grzałkę lub pompę ciepła.' },
+    { sel: () => q('#heatCard .heat-body > .hstep:nth-child(4)'), group: 'Ogrzewanie', title: 'Koszty ogrzewania', text: 'Wpisz koszt bufora, sprzętu i montażu, jeśli ich jeszcze nie masz. Dzięki temu zwrot będzie uczciwy.' },
+    { sel: () => q('#gPanels'), group: 'Sprzęt', title: 'Dobierz panele', text: 'Wybierz model i liczbę paneli. Aplikacja pilnuje, żeby pasowały do falownika.' },
+    { sel: () => q('#gInv'), group: 'Sprzęt', title: 'Wybierz falownik', text: 'Nie wiesz, co wybrać? Kliknij „Podpowiedz zestaw ✦”, a dobierzemy cały zestaw do Twojego zużycia.' },
+    { sel: () => q('#gBat'), group: 'Sprzęt', title: 'Dodaj magazyn energii', text: 'Magazyn trzyma nadwyżkę na wieczór i noc. Zmień liczbę modułów albo wybierz brak magazynu.' },
+    { sel: () => q('#compatCard'), group: 'Sprzęt', title: 'Sprawdź zgodność', text: 'Zielone znaczniki oznaczają, że zestaw do siebie pasuje. Ostrzeżenie pokaże, co poprawić, a obok jest przycisk naprawy.' },
+    { sel: () => q('#sim .sim-toolbar'), group: 'Wynik', title: 'Obejrzyj symulację', text: 'Wybierz porę roku lub datę i naciśnij ▶. Zobaczysz, jak instalacja pracuje godzina po godzinie.' },
+    { sel: () => q('#scene'), group: 'Wynik', title: 'Przepływy energii', text: 'Linie pokazują, dokąd płynie prąd: z paneli do domu, magazynu i bufora ciepła, który stoi obok domu.' },
+    { sel: () => q('#sim .tl-card'), group: 'Wynik', title: 'Doba na wykresie', text: 'Kliknij wykres, żeby przeskoczyć do wybranej godziny i zobaczyć, co wtedy dzieje się w domu.' },
+    { sel: () => q('#s3 .summary'), group: 'Wynik', title: 'Rachunek przed i po', text: 'Porównanie, ile płacisz za prąd bez paneli, a ile z nimi.' },
+    { sel: () => q('#heatResult'), group: 'Wynik', title: 'Zwrot z ogrzewaniem', text: 'Tutaj zobaczysz, o ile krócej zwróci się instalacja po doliczeniu oszczędności na opale.' },
+    { sel: () => card('#advice'), group: 'Optymalizacja', title: 'Porady', text: 'Podpowiedzi, co zmienić, żeby instalacja była tańsza albo szybciej się zwracała.' },
+    { sel: () => q('#s4 .map-card'), group: 'Optymalizacja', title: 'Mapa opłacalności', text: 'Kliknij komórkę, żeby zastosować inną liczbę paneli i wielkość magazynu.' },
+    { sel: () => card('#scenarios'), group: 'Optymalizacja', title: 'Porównaj warianty', text: 'Ten sam dom w kilku wariantach, na przykład z magazynem i bez. Widać, który zwraca się najszybciej.' },
+    { sel: () => q('.nav-act'), group: 'Na koniec', title: 'Zapisz i wydrukuj', text: 'Zapisz projekt do pliku, wczytaj go później albo pobierz raport PDF. „Zaawansowane” to dokładniejsze ustawienia.' },
+    { center: true, group: 'Na koniec', title: 'Gotowe', text: 'Przewodnik wrócisz przyciskiem „Jak to działa?” u góry strony.' }
   ];
 
   let ov = null, hole = null, tip = null, idx = 0, active = false, raf = 0, lastKey = '', list = [], prevFocus = null;
@@ -70,8 +66,8 @@ const Tour = (() => {
       <div class="tt-nav"><small>${idx + 1} / ${total}</small><div>${idx > 0 ? '<button type="button" class="btn tiny" data-tr="prev">← Wstecz</button>' : '<button type="button" class="btn tiny ghost" data-tr="skip">Pomiń</button>'}<button type="button" class="btn tiny primary" data-tr="next">${last ? 'Zakończ' : 'Dalej →'}</button></div></div>`;
     tip.classList.toggle('center', !!s.center);
     if (el && !el.closest('.nav, .stepper-wrap')) {
-      const r = el.getBoundingClientRect(), vh = window.innerHeight, top = r.top + window.scrollY - Math.min(190, vh * .3);
-      window.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
+      const r = el.getBoundingClientRect(), off = window.innerWidth < 700 ? 120 : 170;
+      window.scrollTo({ top: Math.max(0, r.top + window.scrollY - off), behavior: 'auto' });
     }
     const nb = tip.querySelector('[data-tr="next"]'); if (nb) nb.focus({ preventScroll: true });
     place();
@@ -79,33 +75,20 @@ const Tour = (() => {
   function place() {
     if (!active) return;
     const { s, el } = list[idx], vw = window.innerWidth, vh = window.innerHeight;
+    const tr = tip.getBoundingClientRect(), centered = !!s.center || !el;
     let key, hx, hy, hw, hh;
-    if (s.center || !el) { hx = vw / 2; hy = vh / 2; hw = 0; hh = 0; key = 'c|' + vw + '|' + vh; }
+    if (centered) { hx = vw / 2; hy = vh / 2; hw = 0; hh = 0; key = 'c|' + vw + '|' + vh; }
     else {
       const r = el.getBoundingClientRect(), pad = 8;
       hx = Math.max(4, r.left - pad); hy = Math.max(4, r.top - pad);
       hw = Math.min(vw - 4, r.right + pad) - hx; hh = Math.min(vh - 4, r.bottom + pad) - hy;
-      if (hh < 20) { hh = 20; }
+      /* okienko stoi zawsze w tym samym miejscu; jeśli zasłania dół sekcji, podświetlenie kończy się nad nim */
+      const overlapX = hx < tr.right + 8 && hx + hw > tr.left - 8;
+      if (overlapX && hy < tr.top && hy + hh > tr.top - 12) hh = Math.max(24, tr.top - 12 - hy);
       key = [hx, hy, hw, hh, vw, vh].map(Math.round).join('|');
     }
     if (key === lastKey) return; lastKey = key;
     Object.assign(hole.style, { left: hx + 'px', top: hy + 'px', width: hw + 'px', height: hh + 'px', borderRadius: hw ? '16px' : '50%' });
-    const tw = Math.min(380, vw - 24); tip.style.width = tw + 'px';
-    const th = tip.offsetHeight; let tx, ty;
-    if (s.center || !el) { tx = (vw - tw) / 2; ty = Math.max(12, (vh - th) / 2); }
-    else {
-      const below = vh - (hy + hh) - 14, above = hy - 14;
-      tx = Math.min(Math.max(12, hx + hw / 2 - tw / 2), vw - tw - 12);
-      if (below >= th) ty = hy + hh + 14;
-      else if (above >= th) ty = hy - th - 14;
-      else { /* sekcja zajmuje cały ekran: opis z boku albo dokowany u dołu */
-        const right = vw - (hx + hw) - 14, left = hx - 14;
-        if (right >= tw) { tx = hx + hw + 14; ty = Math.max(12, Math.min(vh - th - 12, hy)); }
-        else if (left >= tw) { tx = hx - tw - 14; ty = Math.max(12, Math.min(vh - th - 12, hy)); }
-        else { tx = (vw - tw) / 2; ty = vh - th - 14; }
-      }
-    }
-    tip.style.left = Math.round(tx) + 'px'; tip.style.top = Math.round(ty) + 'px';
   }
   const loop = () => { if (!active) return; place(); raf = requestAnimationFrame(loop); };
   function onKey(e) {

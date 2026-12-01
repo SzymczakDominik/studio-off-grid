@@ -2,7 +2,7 @@
 .tour-ov{position:fixed;inset:0;z-index:9000;pointer-events:none;opacity:0;transition:opacity .25s}
 .tour-ov.on{pointer-events:auto;opacity:1}
 .tour-hole{position:fixed;left:50%;top:50%;width:0;height:0;box-shadow:0 0 0 100vmax rgba(8,30,38,.68);outline:3px solid #26d7e5;outline-offset:0;transition:left .35s ease,top .35s ease,width .35s ease,height .35s ease,border-radius .35s}
-.tour-tip{position:fixed;z-index:9001;left:12px;top:12px;width:360px;max-width:calc(100vw - 24px);background:#fff;border-radius:16px;padding:14px 16px 12px;box-shadow:0 18px 50px rgba(8,30,38,.45);opacity:0;pointer-events:none;transform:translateY(6px);transition:opacity .2s,transform .2s;display:grid;gap:8px}
+.tour-tip{position:fixed;z-index:9001;right:24px;bottom:24px;width:400px;min-height:236px;max-width:calc(100vw - 24px);background:#fff;border-radius:16px;padding:14px 16px 12px;box-shadow:0 18px 50px rgba(8,30,38,.45);opacity:0;pointer-events:none;transform:translateY(6px);transition:opacity .2s,transform .2s;display:flex;flex-direction:column;gap:8px}
 .tour-tip.on{opacity:1;pointer-events:auto;transform:none}
 .tour-tip h3{margin:0;font-size:17px;letter-spacing:-.01em}
 .tour-tip p{margin:0;font-size:14px;line-height:1.5;color:var(--ink-2,#31464b)}
@@ -11,10 +11,13 @@
 .tt-x{border:0;background:transparent;font-size:16px;cursor:pointer;color:var(--muted,#667);padding:2px 6px;border-radius:8px}
 .tt-x:hover{background:var(--bg-2,#eef)}
 .tt-bar{height:4px;background:var(--line,#dde);border-radius:4px;overflow:hidden}.tt-bar span{display:block;height:100%;background:#26d7e5;transition:width .3s}
-.tt-nav{display:flex;justify-content:space-between;align-items:center;gap:10px}.tt-nav small{color:var(--muted,#667);font-weight:700}
+.tt-bar{margin-top:auto}.tt-nav{display:flex;justify-content:space-between;align-items:center;gap:10px}.tt-nav small{color:var(--muted,#667);font-weight:700}
 .tt-nav>div{display:flex;gap:6px}
 .tour-tip.center{text-align:left}
 .tour-btn{white-space:nowrap}
 body.tour-on{overflow-x:hidden}
 @media (prefers-reduced-motion:reduce){.tour-hole,.tour-tip,.tour-ov{transition:none}}
 html.tour-on{scroll-behavior:auto!important}
+
+.tour-tip.center{right:auto;bottom:auto;left:50%;top:50%;transform:translate(-50%,-46%)}.tour-tip.center.on{transform:translate(-50%,-50%)}
+@media (max-width:1099px){.tour-tip:not(.center){left:12px;right:12px;bottom:12px;width:auto;min-height:250px}}
