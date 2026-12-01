@@ -65,7 +65,8 @@ const Tour = (() => {
       <div class="tt-bar"><span style="width:${((idx + 1) / total * 100).toFixed(1)}%"></span></div>
       <div class="tt-nav"><small>${idx + 1} / ${total}</small><div>${idx > 0 ? '<button type="button" class="btn tiny" data-tr="prev">← Wstecz</button>' : '<button type="button" class="btn tiny ghost" data-tr="skip">Pomiń</button>'}<button type="button" class="btn tiny primary" data-tr="next">${last ? 'Zakończ' : 'Dalej →'}</button></div></div>`;
     tip.classList.toggle('center', !!s.center);
-    if (el && !el.closest('.nav, .stepper-wrap')) {
+    if (el && el.closest('#nav')) window.scrollTo({ top: 0, behavior: 'auto' }); /* górny pasek chowa się przy przewijaniu, więc wracamy na samą górę */
+    else if (el) {
       const r = el.getBoundingClientRect(), off = window.innerWidth < 700 ? 120 : 170;
       window.scrollTo({ top: Math.max(0, r.top + window.scrollY - off), behavior: 'auto' });
     }
