@@ -71,6 +71,7 @@ function cleanConfig(o) {
   if (Array.isArray(o.devices)) v.devices = o.devices.slice(0, 100).map(d => ({ key: typeof d.key === 'string' ? d.key.slice(0, 20) : undefined, name: String(d.name ?? 'Urządzenie').slice(0, 100), w: clamp(Number(d.w) || 0, 0, 100000), hours: clamp(Number(d.hours) || 0, 0, 24), start: clamp(Math.round(Number(d.start) || 0), 0, 23), days: ['all', 'work', 'weekend'].includes(d.days) ? d.days : 'all', season: ['all', 'winter', 'summer', 'heating'].includes(d.season) ? d.season : 'all', tOn: clamp(Number.isFinite(Number(d.tOn)) && d.tOn !== null && d.tOn !== '' ? Number(d.tOn) : 12, -10, 25), surge: clamp(Number(d.surge) || 1, 1, 10) }));
   else v.devices = copy(defaults.devices);
   if (v.socMax < v.socMin) v.socMax = v.socMin;
+  v.heat = Heating.clean(o.heat);
   return v;
 }
 

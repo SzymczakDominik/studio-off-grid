@@ -1,7 +1,7 @@
 const fs=require('node:fs');const vm=require('node:vm');const assert=require('node:assert/strict');const path=require('node:path');
 const read=f=>fs.readFileSync(path.join(__dirname,'..','js',f),'utf8');
 /* Silnik + katalog ładowane tak samo jak w przeglądarce (zwykłe skrypty, wspólny zakres) */
-const code=read('engine.js')+'\n'+read('catalog.js')+'\n'+read('compat.js')+'\n'+read('insights.js')+'\n';
+const code=read('engine.js')+'\n'+read('heating.js')+'\n'+read('catalog.js')+'\n'+read('compat.js')+'\n'+read('insights.js')+'\n';
 const result=vm.runInNewContext(code+String.raw`
 let c=defaults,hrs=hoursFor(c.year),s=demoData(c,hrs),loads=generateLoad(c,s,null);let r=solve(c,s,loads);const test=[];function check(name,passed){test.push([name,!!passed])};const close=(a,b)=>Math.abs(a-b)<1e-6;
 function balance(r){return close(r.pv+r.grid+r.unmet,r.demand+r.spill+r.loss+r.final-r.initial)}

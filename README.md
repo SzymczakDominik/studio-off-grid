@@ -16,6 +16,7 @@ Symulator na górze pokazuje przepływ energii godzina po godzinie. Opcje szczeg
 ```
 node tests/engine.test.cjs
 node tests/compat.test.cjs
+node tests/heating.test.cjs
 ```
 (uruchamiane też w GitHub Actions)
 
@@ -28,3 +29,9 @@ node tests/compat.test.cjs
 
 ## Konta i chmura
 Logowanie e-mailem i zapis projektów: Supabase (projekt `studio-off-grid`, tabela `projects` z RLS — każdy widzi tylko swoje). W kodzie jest wyłącznie klucz publishable (publiczny z założenia).
+
+## Ogrzewanie i ciepła woda (opcja)
+Opcjonalny moduł w kroku 1 i wyniku w kroku 3: liczy, ile węgla lub drewna zastąpi nadwyżka prądu z paneli, która inaczej by przepadła (zero-export). Kolejność: zasobnik CWU → maty grzewcze (dom jako magazyn, w sezonie grzewczym) → bufor z wodą (cały rok). Kod: `js/heating.js` (logika, bez DOM), `js/heating-ui.js`, `css/heating.css`, testy `tests/heating.test.cjs`. Jest to post-processing wierszy z `solve()`, nie zmienia wyników silnika. Zwrot „prąd + ogrzewanie” jest też w ocenie zestawu.
+
+## Samouczek
+Przewodnik „spotlight” (`js/tour.js`, `css/tour.css`): startuje przy pierwszej wizycie, potem z przycisku „Jak to działa?”. Parametr `?notour` wyłącza automatyczny start.

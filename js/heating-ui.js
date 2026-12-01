@@ -18,7 +18,7 @@ const HeatUI = (() => {
   function renderInputs() {
     const el = $('heatCard'); if (!el) return;
     const h = H();
-    const head = `<div class="heat-head"><div><h3>Ogrzewanie i ciepła woda <span class="heat-test">WERSJA TESTOWA</span></h3><p class="hint">Opcjonalnie: sprawdź, ile opału (węgla, drewna) zastąpisz nadwyżką prądu z paneli, która dziś by przepadła. Wynik pojawi się w kroku „Wynik”.</p></div>
+    const head = `<div class="heat-head"><div><h3>Ogrzewanie i ciepła woda</h3><p class="hint">Opcjonalnie: sprawdź, ile opału (węgla, drewna) zastąpisz nadwyżką prądu z paneli, która dziś by przepadła. Wynik pojawi się w kroku „Wynik”.</p></div>
       <label class="check heat-switch"><input type="checkbox" id="heatOn" ${h.on ? 'checked' : ''}> <b>Policz oszczędność na ogrzewaniu</b></label></div>`;
     if (!h.on) { el.innerHTML = head; return; }
     const cx = Heating.capex(h);
@@ -71,7 +71,7 @@ const HeatUI = (() => {
     if (!(hs.bufCap > 0) && !h.mats) warns.push('Bez bufora i bez mat grzanie działa tylko w godzinach nadwyżki z paneli (zasobnik CWU) — oszczędność będzie mała.');
     else if (!(hs.bufCap > 0)) warns.push('Bez bufora z wodą ciepło z nadwyżki trafia tylko do ciepłej wody i mat (dom jako magazyn, w sezonie grzewczym). Latem poza CWU nadwyżka przepada.');
     const leadText = fe.invest > 0 ? `Z ogrzewaniem oszczędzasz <b>${money(bothAnnual)}</b> rocznie zamiast <b>${money(elAnnual)}</b>, a zwrot to <b>${pb(fe)}</b>${ef.valid ? ' zamiast ' + pb(ef) : ''}. Ogrzewanie samo daje ok. <b>${money(hs.net)}</b> rocznie za nakład <b>${money(cxp.total)}</b>.` : '';
-    el.innerHTML = `<div class="card-top"><div><h3>Ogrzewanie i ciepła woda <span class="heat-test">WERSJA TESTOWA</span></h3><p class="hint">Nadwyżka z paneli, która inaczej by przepadła, grzeje wodę i bufor ciepła. Porównanie: sam prąd kontra prąd + ogrzewanie.</p></div></div>
+    el.innerHTML = `<div class="card-top"><div><h3>Ogrzewanie i ciepła woda</h3><p class="hint">Nadwyżka z paneli, która inaczej by przepadła, grzeje wodę i bufor ciepła. Porównanie: sam prąd kontra prąd + ogrzewanie.</p></div></div>
       ${warns.map(w => `<div class="alert warn">${esc(w)}</div>`).join('')}
       <p class="heat-lead">${leadText}</p>
       <table class="heat-cmp"><thead><tr><th></th><th>Sam prąd</th><th>Prąd + ogrzewanie</th></tr></thead><tbody>
