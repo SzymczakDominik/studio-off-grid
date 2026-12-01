@@ -54,6 +54,7 @@ check('nakład ogrzewania = bufor + sprzęt + montaż i wchodzi do nakładu łą
 check('bez bufora (useBuf:false): pojemność 0, koszt bufora 0, maty nadal działają',(()=>{const r=sim({useBuf:false,mats:true});return r.bufCap===0&&Heating.capex(HC({useBuf:false})).buf===0&&r.matsCap>0&&r.elec>0})());
 check('bez bufora oszczędność nie większa niż z buforem; same maty dają więcej niż nic',(()=>{const a=sim({useBuf:true,mats:true}).fuelSaving,b=sim({useBuf:false,mats:true}).fuelSaving,c0=sim({useBuf:false,mats:false}).fuelSaving;return a>=b&&b>=c0})());
 check('clean: useBuf domyślnie true, false zachowane',Heating.clean({}).useBuf===true&&Heating.clean({useBuf:false}).useBuf===false);
+check('credit: ciągły na progu 85%, monotoniczny, 0→0 i 1→1',(()=>{const N=Heating.NOFIRE,p=.75,a=Heating.credit(N-1e-9,p),b=Heating.credit(N+1e-9,p);let m=true,pr=0;for(let f=0;f<=1.0001;f+=.01){const g=Heating.credit(f,p);if(g<pr-1e-12)m=false;pr=g}return Math.abs(a-b)<1e-6&&m&&Heating.credit(0,p)===0&&Math.abs(Heating.credit(1,p)-1)<1e-12})());
 check('clean: bufCost null gdy brak, installCost przycięty',Heating.clean({}).bufCost===null&&Heating.clean({installCost:-5}).installCost===0&&Heating.clean({bufCost:123}).bufCost===123);
 test;
 `);for(const [n,p] of result){console.log((p?'PASS ':'FAIL ')+n);assert.ok(p,n)}console.log(result.length+' testów OK');

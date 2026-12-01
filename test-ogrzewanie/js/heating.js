@@ -35,6 +35,9 @@ const Heating = (() => {
   }
   /* COP: grzałka/maty = 1; pompa ciepła ≈ 2 przy −10 °C, ≈ 3 przy 0 °C, ≈ 3,7 przy 7 °C */
   const cop = (el, T) => el === 'hp' ? clamp(2 + .1 * (T + 10), 1.6, 4.5) : 1;
+  /* ułamek zapotrzebowania doby uznany za zaoszczędzony opał: poniżej NOFIRE kocioł pali i liczymy partial·f;
+     od NOFIRE do 100% rośnie płynnie do 1 (kocioł niepalony) — bez skoku na progu */
+  const credit = (f, partial) => f <= 0 ? 0 : f < NOFIRE ? partial * f : partial * NOFIRE + (1 - partial * NOFIRE) * Math.min(1, (f - NOFIRE) / (1 - NOFIRE));
   const bufCap = h => bufLit(h) * CP * DT / 1000;
 
   /* rows: wiersze godzinowe z solve() (muszą mieć d, h, m, spill; opcjonalnie temp); outTempFn(l) zastępuje brakującą temperaturę */
@@ -82,7 +85,7 @@ const Heating = (() => {
         HR.buf[i] = buf; HR.bld[i] = bld; HR.tank[i] = tank; HR.eC[i] = eC; HR.eM[i] = eM; HR.eS[i] = eM + eB; HR.dS[i] = ds; HR.dC[i] = dc; HR.sp[i] = sp; HR.cw[i] = cw; HR.spill[i] = row.spill || 0;
         dem += sp + cw; del += ds + dc; dElec += e; demS += sp; demC += cw; delS += ds; delC += dc;
       }
-      const f = dem > 1e-9 ? del / dem : 0, g = f >= NOFIRE ? 1 : h.partial / 100 * f, savedUseful = g * dem;
+      const f = dem > 1e-9 ? del / dem : 0, g = credit(f, h.partial / 100), savedUseful = g * dem;
       const M = mon[dy.m]; M.space += demS; M.cwu += demC; M.dSpace += delS; M.dCwu += delC; M.elec += dElec; M.saved += savedUseful; M.demand += dem;
       elecTotal += dElec; dayRes.push({ d: dy.d, dem, del, f, noFire: f >= NOFIRE && dem > 0 }); dayMap[dy.d] = { i0: dy.i0, f, dem, noFire: f >= NOFIRE && dem > 0, heat: dy.heat };
     }
@@ -111,6 +114,6 @@ const Heating = (() => {
     out.npv = cum; out.annual = elAnnual + hs.net; out.net = out.annual - e.service;
     return out;
   }
-  return { defaults, clean, simulate, finance, capex, cop, bufCap, KWH_COAL, KWH_WOOD, TBASE, CWU_DAY, NOFIRE };
+  return { defaults, clean, simulate, finance, capex, cop, bufCap, credit, KWH_COAL, KWH_WOOD, TBASE, CWU_DAY, NOFIRE };
 })();
 if (typeof module !== 'undefined') module.exports = Heating;

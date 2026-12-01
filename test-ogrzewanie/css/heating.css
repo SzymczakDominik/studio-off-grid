@@ -44,3 +44,23 @@
 
 /* tryb „same maty” (bez bufora): etykieta pod domem */
 .sc-tag.mo{left:71.5%!important;top:77%!important}
+
+/* kroki formularza ogrzewania */
+.heat-switch{background:var(--bg-2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;align-items:center}
+.hstep{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;gap:12px!important}
+.hstep>header{display:flex;gap:12px;align-items:flex-start}
+.hstep .hn{flex:none;width:28px;height:28px;border-radius:50%;background:var(--cyan);color:#fff;font-weight:800;display:grid;place-items:center;font-size:14px}
+.hstep h4{margin:0}.hsub{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.heat-body .check span{display:flex;flex-direction:column;gap:2px}.heat-body .check small{color:var(--muted);font-size:12.5px;font-weight:400}
+.hopt{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:10px;background:var(--bg-2)}
+.hopt.on{background:#fff;border-color:var(--cyan)}
+.hpower{display:grid;gap:10px;border-top:1px dashed var(--line);padding-top:12px}
+.hpower .field{display:flex;flex-direction:column;gap:6px}
+.heat-grid.two{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.hfuel{display:grid;gap:10px;background:var(--bg-2);border-radius:12px;padding:10px 12px;align-content:start}
+.hfuel .field{display:flex;flex-direction:column;gap:5px}.hfuel .field label{min-height:0}
+.hflow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;font-weight:700}
+.hflow span{padding:4px 10px;border-radius:999px;background:var(--ok-bg);border:1px solid var(--line)}
+.hflow span.sun{background:#fff4d6}.hflow span.boil{background:#fde8e4}
+.hflow span.off{opacity:.4;text-decoration:line-through}.hflow i{font-style:normal;color:var(--muted)}
+.heat-lead{font-size:15px;line-height:1.5;background:var(--ok-bg);border-radius:12px;padding:11px 14px;margin:8px 0}
