@@ -11,14 +11,14 @@ const Heating = (() => {
   const NOFIRE = 0.85;                       // jeśli prąd pokrył ≥85% doby, kocioł nie jest palony
   const CWU_PROFILE = (() => { const p = Array(24).fill(0); for (const h of [6, 7]) p[h] = .175; for (const h of [18, 19, 20, 21, 22]) p[h] = .09; for (let h = 9; h < 18; h++) p[h] += .2 / 9; const s = p.reduce((a, b) => a + b, 0); return p.map(x => x / s); })();
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const DEFAULTS = { on: false, src: 'fuel', coalT: 5, coalPrice: 2000, woodM3: 0, woodPrice: 350, area: 150, std: 120, fuelType: 'coal', persons: 4, summerBurn: true, el: 'heater', bufL: 1000, kw: 6, massK: 7, overheat: 1.5, eta: 70, fuelGrowth: 6, newCost: 0, partial: 75, sell: 0 };
+  const DEFAULTS = { on: true, src: 'fuel', coalT: 5, coalPrice: 2000, woodM3: 0, woodPrice: 350, area: 150, std: 120, fuelType: 'coal', persons: 4, summerBurn: true, el: 'heater', bufL: 1000, kw: 6, massK: 7, overheat: 1.5, eta: 70, fuelGrowth: 6, newCost: 0, partial: 75, sell: 0 };
   const RANGES = { coalT: [0, 100], coalPrice: [0, 10000], woodM3: [0, 200], woodPrice: [0, 2000], area: [20, 1000], persons: [1, 12], bufL: [0, 10000], kw: [0.5, 100], massK: [1, 60], overheat: [0, 4], eta: [50, 85], fuelGrowth: [-10, 50], newCost: [0, 1e6], partial: [0, 100], sell: [0, 5] };
   function defaults() { return { ...DEFAULTS }; }
   function clean(o) {
     const v = defaults(); if (!o || typeof o !== 'object') return v;
     for (const [k, [a, b]] of Object.entries(RANGES)) if (typeof o[k] === 'number' && Number.isFinite(o[k])) v[k] = clamp(o[k], a, b);
     v.persons = Math.round(v.persons);
-    v.on = !!o.on; v.summerBurn = o.summerBurn === undefined ? DEFAULTS.summerBurn : !!o.summerBurn;
+    v.on = o.on === undefined ? DEFAULTS.on : !!o.on; v.summerBurn = o.summerBurn === undefined ? DEFAULTS.summerBurn : !!o.summerBurn;
     if (o.src === 'fuel' || o.src === 'area') v.src = o.src;
     if ([200, 120, 70].includes(o.std)) v.std = o.std;
     if (o.fuelType === 'coal' || o.fuelType === 'wood') v.fuelType = o.fuelType;
