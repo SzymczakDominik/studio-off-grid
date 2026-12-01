@@ -100,6 +100,13 @@ const HeatUI = (() => {
     for (let k = 0; k < n; k++) { pts += `${(X(k) + 150 / n).toFixed(1)},${Y(HR.buf[i0 + k]).toFixed(1)} `; const e = HR.eC[i0 + k] + HR.eS[i0 + k]; if (e > 0) ins += `<rect x="${X(k).toFixed(1)}" y="50" width="${(300 / n).toFixed(1)}" height="${(3 + Math.min(1, e / Math.max(.5, c.heat.kw)) * 0).toFixed(1)}" fill="#f0a63b"/>`; }
     return `<polyline points="${pts}" fill="none" stroke="#e0584a" stroke-width="2"/>${ins}<line id="hsHead" x1="0" x2="0" y1="0" y2="54" stroke="#2a5d6b" stroke-width="1.5"/>`;
   }
+  /* stan do sceny i znacznika: poziom bufora, przepływ prądu na grzanie (kW) w danej chwili */
+  function sceneState(P, rows) {
+    if (!c.heat || !c.heat.on || !last || !last.heat || !rows || !rows.length) return null;
+    const hs = last.heat.hs, di = hs.dayMap[rows[0].d]; if (!di || !(hs.bufCap > 0)) return null;
+    const HR = hs.hourly, i = Math.min(rows.length - 1, Math.floor(P)), fr = P - i, g = di.i0 + i, prev = g > 0 ? HR.buf[g - 1] : 0, lvl = prev + (HR.buf[g] - prev) * fr;
+    return { pct: Math.min(100, 100 * lvl / hs.bufCap), lvl, cap: hs.bufCap, flow: HR.eC[g] + HR.eS[g], mats: hs.mats };
+  }
   function tick() {
     requestAnimationFrame(tick);
     const el = $('heatSim'); if (!el || el.hidden || !last || !last.heat || typeof Sim === 'undefined') return;
@@ -143,8 +150,8 @@ const HeatUI = (() => {
       const k = b.dataset.hs, v = b.dataset.v; c.heat[k] = ['std'].includes(k) ? +v : v; renderInputs(); schedule();
     });
     const _rs1 = renderStep1; renderStep1 = function () { _rs1.apply(this, arguments); renderInputs(); };
-    const _ra = renderAll; renderAll = function () { _ra.apply(this, arguments); renderResult(); };
+    const _ra = renderAll; renderAll = function () { renderResult(); _ra.apply(this, arguments); };
     renderInputs(); requestAnimationFrame(tick);
   }
-  return { init, renderInputs, renderResult };
+  return { init, renderInputs, renderResult, sceneState };
 })();

@@ -90,13 +90,16 @@ const Sim = (() => {
     tag('pv', 'Panele', kw(v.pv) + ' kW', `z ${kw(kwp)} kWp`, v.wasted > .05 ? 'warn' : '');
     tag('inv', 'Falownik', `${kw(acOut)} / ${kw(lim)} kW`, acOut / lim > 1.001 ? 'przeciążony' : '', acOut / lim > 1.001 ? 'bad' : '');
     tag('bat', 'Magazyn', hasBat ? Math.round(pct) + '%' : '—', !hasBat ? 'brak magazynu' : flowsChg > .05 ? `ładuje się +${kw(flowsChg)} kW` : v.discharge > .05 ? `oddaje −${kw(v.discharge)} kW` : 'czuwa', !hasBat ? 'dim' : pct < 15 ? 'bad' : '');
+    const heatSt0 = typeof HeatUI !== 'undefined' && HeatUI.sceneState ? HeatUI.sceneState(P, rows) : null;
     const l = { h: v.row.h, d: v.row.d };
     const act = (c.devices || []).map(d => ({ n: d.name.replace(/\s*\(.*?\)/, ''), w: deviceLoad(d, l, c.tMin) * (c.loadScale || 1) * 1000 })).filter(x => x.w > 20).sort((a, b) => b.w - a.w)[0];
     tag('house', 'Dom', kw(v.house) + ' kW', dark ? 'brak prądu' : act ? `${act.n.length > 20 ? act.n.slice(0, 19) + '…' : act.n} · ${fmtW(act.w)}` : '', dark ? 'bad' : '');
+    tag('heat', heatSt0 ? (heatSt0.mats ? 'Dom (maty)' : 'Bufor ciepła') : '', heatSt0 ? Math.round(heatSt0.pct) + '%' : '', heatSt0 ? (heatSt0.flow > .05 ? `+${kw(heatSt0.flow)} kW z nadwyżki` : `${kw(heatSt0.lvl)} / ${kw(heatSt0.cap)} kWh`) : '', heatSt0 ? '' : 'hide');
     tag('grid', off ? 'Sieć · odłączona' : 'Sieć', off ? '—' : kw(v.grid) + ' kW', !off && v.grid > .05 ? `płacisz ${(v.grid * price).toFixed(2).replace('.', ',')} zł/h` : '', off ? 'dim' : '');
     /* scena */
     if (visible || !refs.painted) {
-      Scene.paint({ hour: h, sr, ss, cloud: cloudAmt, pv: v.pv, kwp, house: v.house, lit: dark ? 0 : lit, toHouse: v.toHouse, grid: off ? 0 : v.grid, net, soc: pct, off, hasBat });
+      const heatSt = typeof HeatUI !== 'undefined' && HeatUI.sceneState ? HeatUI.sceneState(P, rows) : null;
+      Scene.paint({ heat: heatSt, hour: h, sr, ss, cloud: cloudAmt, pv: v.pv, kwp, house: v.house, lit: dark ? 0 : lit, toHouse: v.toHouse, grid: off ? 0 : v.grid, net, soc: pct, off, hasBat });
       refs.painted = true;
     }
     narrate(v);

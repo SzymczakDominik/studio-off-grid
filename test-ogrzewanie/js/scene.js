@@ -14,10 +14,11 @@ const Scene = (() => {
   /* T(noc, dzień): kolor zależny od jasności nieba */
   const T = (night, day) => mix(night, day, light);
 
-  const POS = { pv: [51, 226], inverter: [370, 219], house: [616, 222], grid: [235, 307], battery: [507, 304] };
+  const POS = { pv: [51, 226], inverter: [370, 219], house: [616, 222], grid: [235, 307], battery: [507, 304], heat: [752, 318] };
   const ROUTES = {
     pv: ['#f2a516', [[198.55, 204], [260, 207], [310, 180], [370, 181]]],
     house: ['#12b5c6', [[447, 177], [503, 174], [557, 216], [616, 211]]],
+    heat: ['#e0584a', [[440, 222], [540, 262], [660, 270], [752, 296]]],
     grid: ['#7c83f0', [[284.28, 306.29], [332, 306], [349, 226], [382, 210]]],
     battery: ['#35b86a', [[432, 209], [484, 227], [469, 280], [507, 280]]]
   };
@@ -170,6 +171,20 @@ const Scene = (() => {
     for (let i = 0; i < 6; i++) detail(g, p, [[w, 9 + i * 3, 14], [w, 9 + i * 3, 21]], 'rgba(110,140,134,.55)', .75);
     g.restore();
   }
+  /* zbiornik bufora ciepła: pionowy walec w izolacji, szybka poziomu z gradientem ciepła */
+  function heatTank(g, x, y, pct, flow, mats) {
+    g.save();
+    shape(g, x + 22, y + 3, 34, 9, 'rgba(34,70,84,.22)');
+    const body = gradient(g, x, 0, x + 44, 0, [[0, T([84, 100, 128], [214, 226, 228])], [.45, T([116, 132, 160], [252, 254, 254])], [1, T([60, 76, 106], [178, 198, 204])]]);
+    g.beginPath(); g.moveTo(x, y - 8); g.lineTo(x, y - 74); g.ellipse(x + 22, y - 74, 22, 7, 0, Math.PI, 0, false); g.lineTo(x + 44, y - 8); g.ellipse(x + 22, y - 8, 22, 7, 0, 0, Math.PI, false); g.closePath();
+    g.fillStyle = body; g.fill(); g.strokeStyle = EDGE(); g.lineWidth = 1.2; g.stroke();
+    shape(g, x + 22, y - 74, 22, 7, T([120, 136, 164], [255, 255, 255])); g.strokeStyle = EDGE(); g.beginPath(); g.ellipse(x + 22, y - 74, 22, 7, 0, 0, Math.PI * 2); g.stroke();
+    rectangle(g, x + 15, y - 66, 14, 52, 5, T([26, 42, 62], [38, 66, 78]), T([100, 150, 160], [130, 186, 196]));
+    const hh = 48 * clamp(pct / 100, 0, 1);
+    if (hh > .5) { g.save(); g.beginPath(); g.roundRect(x + 17, y - 64, 10, 48, 4); g.clip(); const f = gradient(g, 0, y - 16, 0, y - 64, [[0, '#f0a63b'], [1, '#e0584a']]); g.fillStyle = f; g.fillRect(x + 17, y - 16 - hh, 10, hh); g.restore(); }
+    if (flow > .02) glow(g, x + 22, y - 40, 44, 'rgba(240,120,70,' + (.12 + .2 * smooth(0, 1.5, flow)) + ')');
+    g.restore();
+  }
   function pylon(g, x, y, off) {
     const p = projector(x, y), steel = off ? T([130, 144, 168], [172, 188, 192]) : T([176, 190, 220], [100, 128, 140]);
     const corner = (i, w, z) => [25 + (i % 2 ? 1 : -1) * w, 16 + (i > 1 ? 1 : -1) * w * .61, z];
@@ -237,6 +252,7 @@ const Scene = (() => {
     S = s; if (!canvas || !back.width) return;
     const k = sky(s.hour, s.sr, s.ss); light = k.light;
     paths = [{ id: 'pv', amount: s.pv }, { id: 'house', amount: s.toHouse }, { id: 'grid', amount: s.grid }, { id: 'battery', amount: Math.abs(s.net), reverse: s.net < 0 }];
+    if (s.heat) paths.push({ id: 'heat', amount: s.heat.flow });
     bx.setTransform(back.width / W, 0, 0, back.height / HT, 0, 0);
     landscape(bx, k, s);
     panels(bx, ...POS.pv, smooth(0, Math.max(.12, s.kwp * .55), s.pv));
@@ -244,6 +260,7 @@ const Scene = (() => {
     house(bx, ...POS.house, s.lit * (1 - smooth(.56, .95, light)));
     pylon(bx, ...POS.grid, s.off);
     battery(bx, ...POS.battery, s.soc, s.hasBat);
+    if (s.heat) heatTank(bx, ...POS.heat, s.heat.pct, s.heat.flow, s.heat.mats);
     curves(bx);
     return k;
   }
