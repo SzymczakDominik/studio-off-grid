@@ -14,13 +14,15 @@ const Scene = (() => {
   /* T(noc, dzień): kolor zależny od jasności nieba */
   const T = (night, day) => mix(night, day, light);
 
-  const POS = { pv: [51, 226], inverter: [370, 219], house: [616, 222], grid: [235, 307], battery: [507, 304], heat: [752, 318] };
+  /* Układ sceny (współrzędne płótna 820×350): lewa strona — panele i sieć, środek — falownik nad magazynem, prawa — dom i bufor.
+     Etykiety HTML (index.html) leżą zawsze pod lub nad bryłą, a trasy przepływów omijają bryły i etykiety. */
+  const POS = { pv: [30, 205], inverter: [300, 200], house: [520, 215], grid: [175, 300], battery: [300, 305], heat: [705, 275] };
   const ROUTES = {
-    pv: ['#f2a516', [[198.55, 204], [260, 207], [310, 180], [370, 181]]],
-    house: ['#12b5c6', [[447, 177], [503, 174], [557, 216], [616, 211]]],
-    heat: ['#e0584a', [[440, 222], [540, 262], [660, 270], [752, 296]]],
-    grid: ['#7c83f0', [[284.28, 306.29], [332, 306], [349, 226], [382, 210]]],
-    battery: ['#35b86a', [[432, 209], [484, 227], [469, 280], [507, 280]]]
+    pv: ['#f2a516', [[178, 183], [228, 187], [252, 162], [300, 162]]],
+    house: ['#12b5c6', [[377, 158], [430, 156], [470, 204], [520, 204]]],
+    heat: ['#e0584a', [[372, 196], [455, 226], [610, 270], [696, 248]]],
+    grid: ['#7c83f0', [[228, 298], [262, 298], [266, 204], [312, 192]]],
+    battery: ['#35b86a', [[350, 203], [350, 222], [349, 236], [349, 256]]]
   };
 
   /* ---------- Prymitywy ---------- */
@@ -135,12 +137,15 @@ const Scene = (() => {
     face(g, p, [[w / 2, -6, h + 30], [w + over, -6, h - 4], [w + over, d + 7, h - 4], [w / 2, d + 7, h + 30]], rf, EDGE());
     for (let i = 1; i <= 7; i++) { const u = w / 2 + (w / 2 + over) * i / 8, z = h + 30 - 34 * i / 8; detail(g, p, [[u, -6, z], [u, d + 7, z]], 'rgba(255,255,255,.34)', .8); }
     detail(g, p, [[-over, -6, h - 4], [w / 2, -6, h + 30], [w + over, -6, h - 4]], T([170, 184, 216], [236, 244, 246]), 1.7);
+    prism(g, p, [66, 77, 28, 39, 58, 94], [T([110, 82, 78], [196, 128, 108]), T([86, 64, 66], [166, 104, 90]), T([130, 100, 96], [214, 150, 128])], EDGE());
+    face(g, p, [[64, 26, 94], [79, 26, 94], [79, 41, 94], [64, 41, 94]], T([70, 84, 114], [120, 146, 160]), EDGE());
     face(g, p, [[44, 0, 0], [61, 0, 0], [61, 0, 31], [44, 0, 31]], T([44, 58, 90], [92, 126, 140]), EDGE());
     detail(g, p, [[57, 0, 13], [57, 0, 16]], '#f2f6f2', 1);
     const win = (u, v, side) => {
       const m = side ? (a, z) => [u, v + a, z] : (a, z) => [u + a, v, z];
       if (lit > 0) glow(g, ...p(...m(8, 25)), 22, 'rgba(255,196,100,' + lit * .5 + ')');
       face(g, p, [m(0, 17), m(17, 17), m(17, 35), m(0, 35)], mix(T([64, 82, 112], [178, 218, 230]).match(/\d+/g).map(Number), [255, 222, 150], lit), '#ffffff', 1.3);
+      face(g, p, [m(-2, 16), m(19, 16), m(19, 14), m(-2, 14)], T([84, 98, 128], [236, 232, 220]), 'rgba(90,110,110,.25)', .6);
       detail(g, p, [m(8.5, 17), m(8.5, 35)], 'rgba(255,255,255,.85)', .9);
       detail(g, p, [m(0, 26), m(17, 26)], 'rgba(255,255,255,.85)', .9);
     };
@@ -178,10 +183,17 @@ const Scene = (() => {
     const body = gradient(g, x, 0, x + 44, 0, [[0, T([84, 100, 128], [214, 226, 228])], [.45, T([116, 132, 160], [252, 254, 254])], [1, T([60, 76, 106], [178, 198, 204])]]);
     g.beginPath(); g.moveTo(x, y - 8); g.lineTo(x, y - 74); g.ellipse(x + 22, y - 74, 22, 7, 0, Math.PI, 0, false); g.lineTo(x + 44, y - 8); g.ellipse(x + 22, y - 8, 22, 7, 0, 0, Math.PI, false); g.closePath();
     g.fillStyle = body; g.fill(); g.strokeStyle = EDGE(); g.lineWidth = 1.2; g.stroke();
+    for (const zz of [22, 44, 62]) { g.beginPath(); g.ellipse(x + 22, y - zz, 22, 6.2, 0, 0, Math.PI); g.strokeStyle = 'rgba(88,124,136,.28)'; g.lineWidth = .9; g.stroke(); }
     shape(g, x + 22, y - 74, 22, 7, T([120, 136, 164], [255, 255, 255])); g.strokeStyle = EDGE(); g.beginPath(); g.ellipse(x + 22, y - 74, 22, 7, 0, 0, Math.PI * 2); g.stroke();
     rectangle(g, x + 15, y - 66, 14, 52, 5, T([26, 42, 62], [38, 66, 78]), T([100, 150, 160], [130, 186, 196]));
     const hh = 48 * clamp(pct / 100, 0, 1);
     if (hh > .5) { g.save(); g.beginPath(); g.roundRect(x + 17, y - 64, 10, 48, 4); g.clip(); const f = gradient(g, 0, y - 16, 0, y - 64, [[0, '#f0a63b'], [1, '#e0584a']]); g.fillStyle = f; g.fillRect(x + 17, y - 16 - hh, 10, hh); g.restore(); }
+    /* grzałka / przyłącze elektryczne z lewej strony, do którego dochodzi trasa przepływu */
+    rectangle(g, x - 10, y - 36, 11, 15, 3, T([66, 82, 112], [206, 216, 218]), EDGE());
+    circle(g, x - 4.5, y - 28.5, 2, flow > .02 ? '#ffb070' : T([120, 136, 160], [150, 168, 172]));
+    /* króciec z góry */
+    rectangle(g, x + 19, y - 86, 6, 10, 2, T([84, 100, 128], [182, 198, 202]), EDGE());
+    rectangle(g, x + 3, y - 4, 4, 9, 1, T([60, 76, 106], [140, 158, 164])); rectangle(g, x + 37, y - 4, 4, 9, 1, T([60, 76, 106], [140, 158, 164]));
     if (flow > .02) glow(g, x + 22, y - 40, 44, 'rgba(240,120,70,' + (.12 + .2 * smooth(0, 1.5, flow)) + ')');
     g.restore();
   }
