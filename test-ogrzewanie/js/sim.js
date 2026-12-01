@@ -39,7 +39,7 @@ const Sim = (() => {
     };
     const hsx = typeof HeatUI !== 'undefined' && HeatUI.sceneState ? HeatUI.sceneState(p, rows) : null;
     v.heatFlow = hsx ? hsx.flow : 0;
-    v.heatOn = !!hsx;
+    v.heatOn = !!hsx; v.heatPct = hsx ? hsx.pct : 0;
     v.wasted = Math.max(0, v.potential - v.direct - v.chargePV - v.heatFlow);
     return v;
   }
@@ -97,7 +97,7 @@ const Sim = (() => {
     const l = { h: v.row.h, d: v.row.d };
     const act = (c.devices || []).map(d => ({ n: d.name.replace(/\s*\(.*?\)/, ''), w: deviceLoad(d, l, c.tMin) * (c.loadScale || 1) * 1000 })).filter(x => x.w > 20).sort((a, b) => b.w - a.w)[0];
     tag('house', 'Dom', kw(v.house) + ' kW', dark ? 'brak prądu' : act ? `${act.n.length > 20 ? act.n.slice(0, 19) + '…' : act.n} · ${fmtW(act.w)}` : '', dark ? 'bad' : '');
-    tag('heat', heatSt0 ? (heatSt0.mats ? 'Dom (maty)' : 'Bufor ciepła') : '', heatSt0 ? Math.round(heatSt0.pct) + '%' : '', heatSt0 ? (heatSt0.flow > .05 ? `+${kw(heatSt0.flow)} kW z nadwyżki` : `${kw(heatSt0.lvl)} / ${kw(heatSt0.cap)} kWh`) : '', heatSt0 ? '' : 'hide');
+    tag('heat', heatSt0 ? (heatSt0.mats ? 'Dom (maty)' : 'Bufor ciepła') : '', heatSt0 ? Math.round(heatSt0.pct) + '%' : '', heatSt0 ? (heatSt0.flow > .05 ? `+${kw(heatSt0.flow)} kW z nadwyżki` : heatSt0.pct >= 98 ? 'pełny, nic nie pobiera' : `${kw(heatSt0.lvl)} / ${kw(heatSt0.cap)} kWh`) : '', heatSt0 ? '' : 'hide');
     tag('grid', off ? 'Sieć · odłączona' : 'Sieć', off ? '—' : kw(v.grid) + ' kW', !off && v.grid > .05 ? `płacisz ${(v.grid * price).toFixed(2).replace('.', ',')} zł/h` : '', off ? 'dim' : '');
     /* scena */
     if (visible || !refs.painted) {
@@ -119,7 +119,7 @@ const Sim = (() => {
       t = `☀ <b>${h}</b> — panele produkują ${fmt(v.pv)}, dom zużywa ${fmt(v.house)}.`;
       if (v.chargePV > .05) t += ` Nadwyżka ${fmt(v.chargePV)} ładuje magazyn (${Math.round(v.soc)}%).`;
       if (v.heatFlow > .05) t += ` Nadwyżka ${fmt(v.heatFlow)} grzeje wodę i bufor ciepła.`;
-      if (v.heatOn && v.heatFlow <= .05 && v.wasted > .05) t += ' Bufor ciepła nic nie pobiera: brak zapotrzebowania na ciepło (poza sezonem grzewczym) albo zasobniki są pełne.';
+      if (v.heatOn && v.heatFlow <= .05 && v.wasted > .05) t += v.heatPct >= 98 ? ' Bufor ciepła jest pełny (100%) i nic nie pobiera, bo nie ma dokąd odebrać ciepła: pojemność bufora jest mała w porównaniu z nadwyżką, a ciepło z niego schodzi tylko na CWU i ogrzewanie.' : ' Bufor ciepła nic nie pobiera: brak miejsca w zasobnikach albo ograniczenie mocy grzania (zwiększ moc grzania w kroku 1).';
       if (v.wasted > .05) t += ` ${off ? 'Magazyn pełny —' : 'Nie można oddać do sieci —'} <b style="color:#c8402f">${kw(v.wasted)} kW się marnuje</b>.`;
       if (v.discharge > .05) t += ` Magazyn dokłada ${fmt(v.discharge)}.`;
       if (v.grid - v.chargeGrid > .05) t += ` Resztę (${fmt(v.grid - v.chargeGrid)}) dobiera sieć.`;
