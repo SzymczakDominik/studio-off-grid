@@ -6,9 +6,7 @@ const HeatUI = (() => {
   const seg = (k, opts) => `<div class="seg wide" role="group">${opts.map(([v, t]) => `<button type="button" data-hs="${k}" data-v="${v}" class="${String(H()[k]) === String(v) ? 'on' : ''}" aria-pressed="${String(H()[k]) === String(v)}">${t}</button>`).join('')}</div>`;
   const RANGE = { coalT: [0, 100], coalPrice: [0, 10000], woodM3: [0, 200], woodPrice: [0, 2000], area: [20, 1000], persons: [1, 12], bufL: [0, 10000], kw: [0.5, 100], massK: [1, 60], overheat: [0, 4], eta: [50, 85], fuelGrowth: [-10, 50], newCost: [0, 1e6], partial: [0, 100], sell: [0, 5] };
 
-  const capNote = h => h.el === 'mats'
-    ? `Maty grzeją pomieszczenia bezpośrednio. Dom przegrzany o ${h.overheat} K magazynuje ok. ${(h.massK * h.overheat).toFixed(0)} kWh ciepła (to „bufor” w murach; ok. 0,05 kWh/K na m² powierzchni) i oddaje je, gdy kocioł byłby potrzebny. Grzanie bierze tylko nadwyżkę z paneli.`
-    : `Bufor ${Math.round(h.bufL)} l mieści ok. ${Heating.bufCap(h).toFixed(0)} kWh ciepła (zakres ΔT 25 K). Grzanie bierze tylko prawdziwą nadwyżkę z paneli — nie rozładowuje magazynu energii.`;
+  const capNote = h => `Bufor z wodą ${Math.round(h.bufL)} l mieści ok. ${Heating.bufCap(h).toFixed(0)} kWh ciepła (zakres ΔT 25 K) i przyjmuje przez cały rok każdą nadwyżkę, która nie trafi do magazynu energii.` + (h.mats ? ` Maty mają pierwszeństwo w sezonie grzewczym: dom przegrzany o ${h.overheat} K magazynuje ok. ${(h.massK * h.overheat).toFixed(0)} kWh (ok. 0,05 kWh/K na m²).` : '') + ' Grzanie bierze tylko prawdziwą nadwyżkę z paneli, nie rozładowuje magazynu energii.';
   function renderInputs() {
     const el = $('heatCard'); if (!el) return;
     const h = H();
@@ -27,8 +25,8 @@ const HeatUI = (() => {
       ${fuelFields}
       <div class="heat-grid">${num('persons', 'Liczba domowników (CWU)', 1)}
         <div class="field"><label class="check" style="margin-top:26px"><input type="checkbox" id="heatSummer" ${h.summerBurn ? 'checked' : ''}> Latem palę w kotle na ciepłą wodę</label></div></div>
-      <div><h4>Czym grzejemy prądem</h4>${seg('el', [['heater', 'Grzałka w buforze (COP 1)'], ['hp', 'Pompa ciepła + bufor (COP 2–4)'], ['mats', 'Maty grzewcze w pomieszczeniach']])}</div>
-      <div class="heat-grid">${h.el === 'mats' ? num('massK', 'Pojemność cieplna budynku (kWh/K)', 0.5) + num('overheat', 'Dopuszczalne przegrzanie domu (K)', 0.5) : num('bufL', 'Bufor ciepła (litry)', 50)}${num('kw', h.el === 'mats' ? 'Moc mat (kW elektr.)' : 'Moc grzałki / pompy (kW elektr.)', 0.5)}</div>
+      <div><h4>Czym grzejemy prądem</h4>${seg('el', [['heater', 'Grzałka w buforze (COP 1)'], ['hp', 'Pompa ciepła do bufora (COP 2–4)']])}<label class="check" style="margin-top:10px"><input type="checkbox" id="heatMats" ${h.mats ? 'checked' : ''}> Dodatkowo maty grzewcze w pomieszczeniach (grzeją dom bezpośrednio, mają pierwszeństwo przed buforem)</label></div>
+      <div class="heat-grid">${num('bufL', 'Bufor z wodą (litry)', 50)}${num('kw', 'Łączna moc grzania (kW elektr.)', 0.5)}${h.mats ? num('massK', 'Pojemność cieplna budynku (kWh/K)', 0.5) + num('overheat', 'Dopuszczalne przegrzanie domu (K)', 0.5) : ''}</div>
       <p class="heat-note" id="heatCap">${capNote(h)}</p>
       <details><summary>Założenia zaawansowane</summary><div class="heat-grid" style="margin-top:12px">
         ${num('eta', 'Sprawność kotła (%) · 50–85', 1)}${num('fuelGrowth', 'Wzrost cen opału (%/rok)', 0.5)}${num('partial', 'Oszczędność przy częściowym pokryciu doby (%)', 5)}${num('newCost', 'Koszt nowego sprzętu grzewczego (zł)', 500)}${num('sell', 'Wartość nadwyżki prądu (zł/kWh; 0 przy zero-export)', 0.05)}</div>
@@ -105,7 +103,7 @@ const HeatUI = (() => {
     if (!c.heat || !c.heat.on || !last || !last.heat || !rows || !rows.length) return null;
     const hs = last.heat.hs, di = hs.dayMap[rows[0].d]; if (!di || !(hs.bufCap > 0)) return null;
     const HR = hs.hourly, i = Math.min(rows.length - 1, Math.floor(P)), fr = P - i, g = di.i0 + i, prev = g > 0 ? HR.buf[g - 1] : 0, lvl = prev + (HR.buf[g] - prev) * fr;
-    return { pct: Math.min(100, 100 * lvl / hs.bufCap), lvl, cap: hs.bufCap, flow: HR.eC[g] + HR.eS[g], mats: hs.mats };
+    return { pct: Math.min(100, 100 * lvl / hs.bufCap), lvl, cap: hs.bufCap, flow: HR.eC[g] + HR.eS[g], mats: false };
   }
   function dayHeat(rows) {
     if (!c.heat || !c.heat.on || !last || !last.heat || !rows || !rows.length) return 0;
@@ -122,7 +120,7 @@ const HeatUI = (() => {
     if (!built) buildPanel();
     const cap = hs.bufCap, prev = g > 0 ? HR.buf[g - 1] : 0, lvl = prev + (HR.buf[g] - prev) * fr, pct = cap > 0 ? Math.min(1, lvl / cap) : 0;
     const eIn = HR.eC[g] + HR.eS[g], heatIn = HR.eS[g] * Heating.cop(h.el, Number.isFinite(rows[i].temp) ? rows[i].temp : outTemp(rows[i])), spill = HR.spill[g];
-    $('hsTitle').textContent = hs.mats ? 'Dom jako bufor (maty grzewcze)' : 'Bufor ciepła';
+    $('hsTitle').textContent = 'Bufor ciepła (woda)';
     $('hsFill').setAttribute('y', 119 - 109 * pct); $('hsFill').setAttribute('height', 109 * pct); $('hsPct').textContent = Math.round(pct * 100) + '%';
     const lineKey = d + '|' + hs.bufCap + '|' + g + '|' + HR.buf[di.i0 + 12];
     const ln = $('hsLine'); if (ln.dataset.k !== d + '|' + last.heat.id) { ln.innerHTML = lineFor(hs, di.i0, rows.length, d); ln.dataset.k = d + '|' + last.heat.id; }
@@ -130,8 +128,9 @@ const HeatUI = (() => {
     const r = (a, b, cls) => `<div class="hs-r${cls ? ' ' + cls : ''}"><span>${a}</span><b>${b}</b></div>`;
     $('hsRows').innerHTML =
       r('Nadwyżka z paneli (dziś by przepadła)', fk(spill) + ' kW') +
-      r('→ grzanie (CWU + ' + (hs.mats ? 'maty' : 'bufor') + ')', fk(eIn) + ' kW elektr.', eIn > .01 ? 'on' : '') +
-      r(hs.mats ? 'Ciepło w murach' : 'Ciepło w buforze', `${fk(lvl)} / ${fk(cap)} kWh`) +
+      r('→ grzanie (CWU, maty, bufor)', fk(eIn) + ' kW elektr.', eIn > .01 ? 'on' : '') +
+      (hs.mats ? r('   w tym maty (ciepło w murach)', `${fk(HR.eM[g])} kW · ${fk(HR.bld[g])} / ${fk(hs.matsCap)} kWh`) : '') +
+      r('Ciepło w buforze z wodą', `${fk(lvl)} / ${fk(cap)} kWh`) +
       r('→ ogrzewanie domu', fk(HR.dS[g]) + ' kW', HR.dS[g] > .01 ? 'on' : '') +
       r('→ ciepła woda (CWU)', fk(HR.dC[g]) + ' kW') + (HR.cw[g] + HR.sp[g] > 0 ? r('Zapotrzebowanie domu na ciepło', fk(HR.sp[g] + HR.cw[g]) + ' kW') : '');
     const b = $('hsBoiler');
@@ -147,6 +146,7 @@ const HeatUI = (() => {
     document.addEventListener('change', e => {
       const t = e.target;
       if (t.id === 'heatOn') { c.heat.on = t.checked; renderInputs(); schedule(); }
+      else if (t.id === 'heatMats') { c.heat.mats = t.checked; renderInputs(); schedule(); }
       else if (t.id === 'heatSummer') { c.heat.summerBurn = t.checked; schedule(); }
       else if (t.dataset && t.dataset.h && t.type === 'number') t.value = c.heat[t.dataset.h];
     });
