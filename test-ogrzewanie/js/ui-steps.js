@@ -234,6 +234,7 @@ function renderRail() {
       <div class="rail-kpi"><span>Oszczędność / rok</span><b>${fin.valid ? money(m.saving) : '—'}</b></div>
       <div class="rail-kpi"><span>Własna energia</span><b>${pct(m.selfSuff)}</b></div>
       <div class="rail-kpi"><span>${off ? 'Pokrycie godzin' : 'Zwrot'}</span><b>${off ? pct(m.served) : fin.valid && fin.payback !== null ? dec(fin.payback) + ' lat' : '—'}</b></div>
+      ${(() => { const hsm = typeof HeatUI !== 'undefined' ? HeatUI.summary() : null; return hsm ? `<div class="rail-kpi"><span>Oszczędność / rok z ogrzewaniem</span><b>${money(hsm.annual)}</b></div><div class="rail-kpi"><span>Zwrot z ogrzewaniem</span><b>${hsm.pb === null ? '—' : dec(hsm.pb) + ' lat'}</b></div>` : ''; })()}
     </div>
     <div class="rail-sets">${dec(m.kwp)} kWp · ${dec(last.e.capacity)} kWh · ${f(fin.invest)} zł<br>${esc(getInv(c).name)}</div>
     <div class="rail-links"><a class="btn tiny" href="#s3">Zobacz wynik →</a><a class="btn tiny ghost" href="#s4">Co poprawić →</a></div>`;

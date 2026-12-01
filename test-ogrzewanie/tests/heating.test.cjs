@@ -33,9 +33,9 @@ check('wartość nadwyżki obniża wynik netto',sim({sell:0.5}).net<a.net&&Math.
 check('częściowa oszczędność 100% ≥ 0%',sim({partial:100}).fuelSaving>=sim({partial:0}).fuelSaving);
 const fin=finance(e,r),h1=HC(),fe=Heating.finance(e,fin,a,h1);
 check('finanse: roczna oszczędność = prąd + netto ogrzewanie',Math.abs(fe.annual-(fin.annual+a.net))<1e-6);
-check('finanse: nowy sprzęt zwiększa nakład',Heating.finance(e,fin,a,HC({newCost:5000})).invest===fin.invest+5000);
+check('finanse: nowy sprzęt zwiększa nakład',Heating.finance(e,fin,a,HC({newCost:5000})).invest-Heating.finance(e,fin,a,HC({newCost:0})).invest===5000);
 check('finanse: szybszy wzrost cen opału zwiększa NPV',Heating.finance(e,fin,a,HC({fuelGrowth:12})).npv>Heating.finance(e,fin,a,HC({fuelGrowth:0})).npv);
-check('finanse: zerowe ogrzewanie = wynik samego prądu (NPV)',(()=>{const z=Heating.finance(e,fin,{fuelSaving:0,elecCost:0,net:0},HC());return Math.abs(z.npv-fin.npv)<1e-6})());
+check('finanse: zerowe ogrzewanie = wynik samego prądu (NPV)',(()=>{const z=Heating.finance(e,fin,{fuelSaving:0,elecCost:0,net:0},HC({hasBuf:true}));return Math.abs(z.npv-fin.npv)<1e-6})());
 const off=solve({...e,mode:'off'},s,loads),ao=Heating.simulate(off.rows,HC(),outTemp);
 check('off-grid: grzanie tylko z nadwyżki (≤ spill)',ao.elec<=off.rows.reduce((x,y)=>x+y.spill,0)+1e-6);
 check('wynik solve nie zmienia się przez moduł ogrzewania',(()=>{const r2=solve(e,s,loads);return r2.cost===r.cost&&r2.spill===r.spill})());
@@ -49,5 +49,8 @@ check('dayMap: dzień ma indeks startu i udział prądu 0…1',(()=>{const d=a.d
 check('clean: stary typ el=mats → maty włączone + grzałka',Heating.clean({el:'mats'}).mats===true&&Heating.clean({el:'mats'}).el==='heater'&&Heating.clean({overheat:99}).overheat===4);
 check('bufor z wodą ładuje się przez cały rok (też latem, bez dni grzewczych)',(()=>{const x=sim({mats:false});let jul=0;for(let i=0;i<rows.length;i++)if(rows[i].m===6)jul+=x.hourly.eS[i];return jul>0})());
 check('maty mają pierwszeństwo: zimą w godzinach z nadwyżką najpierw maty',(()=>{const x=sim({mats:true});for(let i=0;i<rows.length;i++){if(x.hourly.eM[i]>0&&x.hourly.eS[i]-x.hourly.eM[i]>1e-4&&x.hourly.bld[i]<x.matsCap-1e-3)return false}return true})());
+check('koszt bufora: szacunek 600 + 3 zł/l; własny nadpisuje; „mam bufor” = 0',Heating.capex(HC({bufL:1000})).buf===3600&&Heating.capex(HC({bufL:1000,bufCost:2500})).buf===2500&&Heating.capex(HC({hasBuf:true})).buf===0);
+check('nakład ogrzewania = bufor + sprzęt + montaż i wchodzi do nakładu łącznego',(()=>{const h2=HC({bufL:1000,newCost:2000,installCost:1500});const cx=Heating.capex(h2);return cx.total===3600+2000+1500&&Heating.finance(e,fin,a,h2).invest===fin.invest+cx.total})());
+check('clean: bufCost null gdy brak, installCost przycięty',Heating.clean({}).bufCost===null&&Heating.clean({installCost:-5}).installCost===0&&Heating.clean({bufCost:123}).bufCost===123);
 test;
 `);for(const [n,p] of result){console.log((p?'PASS ':'FAIL ')+n);assert.ok(p,n)}console.log(result.length+' testów OK');

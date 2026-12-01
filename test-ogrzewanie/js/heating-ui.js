@@ -2,11 +2,12 @@
 'use strict';
 const HeatUI = (() => {
   const H = () => c.heat; let hid = 0;
-  const num = (k, label, step, unit) => `<div class="field"><label for="h-${k}">${label}</label><input id="h-${k}" data-h="${k}" type="number" step="${step}" min="0" value="${H()[k]}" inputmode="decimal"${unit ? ` aria-describedby="h-${k}-u"` : ''}></div>`;
+  const num = (k, label, step, hint, ph) => `<div class="field"><label for="h-${k}">${label}</label><input id="h-${k}" data-h="${k}" type="number" step="${step}" min="0" value="${H()[k] === null || H()[k] === undefined ? '' : H()[k]}"${ph !== undefined ? ` placeholder="${ph}"` : ''} inputmode="decimal">${hint ? `<small class="fh">${hint}</small>` : ''}</div>`;
   const seg = (k, opts) => `<div class="seg wide" role="group">${opts.map(([v, t]) => `<button type="button" data-hs="${k}" data-v="${v}" class="${String(H()[k]) === String(v) ? 'on' : ''}" aria-pressed="${String(H()[k]) === String(v)}">${t}</button>`).join('')}</div>`;
-  const RANGE = { coalT: [0, 100], coalPrice: [0, 10000], woodM3: [0, 200], woodPrice: [0, 2000], area: [20, 1000], persons: [1, 12], bufL: [0, 10000], kw: [0.5, 100], massK: [1, 60], overheat: [0, 4], eta: [50, 85], fuelGrowth: [-10, 50], newCost: [0, 1e6], partial: [0, 100], sell: [0, 5] };
+  const RANGE = { coalT: [0, 100], coalPrice: [0, 10000], woodM3: [0, 200], woodPrice: [0, 2000], area: [20, 1000], persons: [1, 12], bufL: [0, 10000], kw: [0.5, 100], massK: [1, 60], overheat: [0, 4], eta: [50, 85], fuelGrowth: [-10, 50], newCost: [0, 1e6], installCost: [0, 1e6], bufCost: [0, 1e6], partial: [0, 100], sell: [0, 5] };
 
   const capNote = h => `Bufor z wodą ${Math.round(h.bufL)} l mieści ok. ${Heating.bufCap(h).toFixed(0)} kWh ciepła (zakres ΔT 25 K) i przyjmuje przez cały rok każdą nadwyżkę, która nie trafi do magazynu energii.` + (h.mats ? ` Maty mają pierwszeństwo w sezonie grzewczym: dom przegrzany o ${h.overheat} K magazynuje ok. ${(h.massK * h.overheat).toFixed(0)} kWh (ok. 0,05 kWh/K na m²).` : '') + ' Grzanie bierze tylko prawdziwą nadwyżkę z paneli, nie rozładowuje magazynu energii.';
+  const capexNote = cx => `Razem do nakładu: ${cx.total.toLocaleString('pl-PL')} zł (bufor ${cx.buf.toLocaleString('pl-PL')} + sprzęt ${cx.equip.toLocaleString('pl-PL')} + montaż ${cx.install.toLocaleString('pl-PL')}). Dodaje się do nakładu na fotowoltaikę w zwrocie „prąd + ogrzewanie”.`;
   function renderInputs() {
     const el = $('heatCard'); if (!el) return;
     const h = H();
@@ -20,16 +21,22 @@ const HeatUI = (() => {
          <div class="heat-grid"><div class="field"><label>Czym ogrzewasz</label>${seg('fuelType', [['coal', 'węgiel'], ['wood', 'drewno']])}</div>${h.fuelType === 'coal' ? num('coalPrice', 'Cena węgla (zł / t)', 50) : num('woodPrice', 'Cena drewna (zł / m³)', 10)}</div>
          <p class="heat-note">Standard w kWh/m² rocznie (zapotrzebowanie na ciepło). Gdy znasz zużycie opału, wybierz pierwszą opcję — jest dokładniejsza.</p>`;
     const capKwh = Heating.bufCap(h);
+    const cx = Heating.capex(h);
     el.innerHTML = head + `<div class="heat-body">
-      <div><h4>Skąd bierzemy zapotrzebowanie</h4>${demand}</div>
+      <section><h4>Skąd bierzemy zapotrzebowanie</h4>${demand}</section>
       ${fuelFields}
-      <div class="heat-grid">${num('persons', 'Liczba domowników (CWU)', 1)}
-        <div class="field"><label class="check" style="margin-top:26px"><input type="checkbox" id="heatSummer" ${h.summerBurn ? 'checked' : ''}> Latem palę w kotle na ciepłą wodę</label></div></div>
-      <div><h4>Czym grzejemy prądem</h4>${seg('el', [['heater', 'Grzałka w buforze (COP 1)'], ['hp', 'Pompa ciepła do bufora (COP 2–4)']])}<label class="check" style="margin-top:10px"><input type="checkbox" id="heatMats" ${h.mats ? 'checked' : ''}> Dodatkowo maty grzewcze w pomieszczeniach (grzeją dom bezpośrednio, mają pierwszeństwo przed buforem)</label></div>
-      <div class="heat-grid">${num('bufL', 'Bufor z wodą (litry)', 50)}${num('kw', 'Łączna moc grzania (kW elektr.)', 0.5)}${h.mats ? num('massK', 'Pojemność cieplna budynku (kWh/K)', 0.5) + num('overheat', 'Dopuszczalne przegrzanie domu (K)', 0.5) : ''}</div>
-      <p class="heat-note" id="heatCap">${capNote(h)}</p>
-      <details><summary>Założenia zaawansowane</summary><div class="heat-grid" style="margin-top:12px">
-        ${num('eta', 'Sprawność kotła (%) · 50–85', 1)}${num('fuelGrowth', 'Wzrost cen opału (%/rok)', 0.5)}${num('partial', 'Oszczędność przy częściowym pokryciu doby (%)', 5)}${num('newCost', 'Koszt nowego sprzętu grzewczego (zł)', 500)}${num('sell', 'Wartość nadwyżki prądu (zł/kWh; 0 przy zero-export)', 0.05)}</div>
+      <section><h4>Domownicy i ciepła woda</h4><div class="heat-grid">${num('persons', 'Liczba domowników', 1, 'ok. 1,25 kWh ciepła na osobę dziennie')}</div>
+        <label class="check"><input type="checkbox" id="heatSummer" ${h.summerBurn ? 'checked' : ''}> Latem palę w kotle na ciepłą wodę</label></section>
+      <section><h4>Czym grzejemy prądem</h4>${seg('el', [['heater', 'Grzałka w buforze (COP 1)'], ['hp', 'Pompa ciepła do bufora (COP 2–4)']])}
+        <label class="check"><input type="checkbox" id="heatMats" ${h.mats ? 'checked' : ''}> Dodatkowo maty grzewcze w pomieszczeniach (mają pierwszeństwo przed buforem)</label>
+        <div class="heat-grid">${num('bufL', 'Bufor z wodą (litry)', 50, 'ok. ' + Heating.bufCap(h).toFixed(0) + ' kWh ciepła')}${num('kw', 'Łączna moc grzania (kW)', 0.5, 'moc elektryczna grzałki / pompy / mat')}${h.mats ? num('massK', 'Pojemność cieplna domu (kWh/K)', 0.5, 'ok. 0,05 kWh/K na m²') + num('overheat', 'Dopuszczalne przegrzanie (K)', 0.5, 'o ile wolno dogrzać dom ponad normę') : ''}</div>
+        <p class="heat-note" id="heatCap">${capNote(h)}</p></section>
+      <section><h4>Koszty inwestycji w ogrzewanie</h4>
+        <label class="check"><input type="checkbox" id="heatHasBuf" ${h.hasBuf ? 'checked' : ''}> Mam już bufor z wodą (nie doliczaj jego kosztu)</label>
+        <div class="heat-grid">${h.hasBuf ? '' : num('bufCost', 'Bufor z wodą (zł)', 100, 'puste = szacunek ' + cx.bufAuto.toLocaleString('pl-PL') + ' zł', cx.bufAuto)}${num('newCost', 'Grzałka / pompa ciepła / maty (zł)', 500, 'sprzęt grzewczy')}${num('installCost', 'Montaż i instalacja (zł)', 500, 'podłączenie bufora, hydraulika, elektryka')}</div>
+        <p class="heat-note" id="heatCapex">${capexNote(cx)}</p></section>
+      <details><summary>Założenia zaawansowane</summary>
+        <div class="heat-grid" style="margin-top:12px">${num('eta', 'Sprawność kotła (%)', 1, 'zakres 50–85')}${num('fuelGrowth', 'Wzrost cen opału (%/rok)', 0.5, 'osobno od cen prądu')}${num('partial', 'Oszczędność przy częściowym pokryciu doby (%)', 5, 'kocioł nie moduluje mocy')}${num('sell', 'Wartość nadwyżki prądu (zł/kWh)', 0.05, '0 przy zero-export')}</div>
         <p class="heat-note">Kocioł na paliwo stałe nie moduluje mocy: pełną oszczędność liczymy w dobach, gdy prąd pokrył ≥ 85% zapotrzebowania (kocioł niepalony). W pozostałych dobach liczymy ułamek (domyślnie 75%) tego, co dostarczył prąd.</p></details>
     </div>`;
   }
@@ -48,6 +55,7 @@ const HeatUI = (() => {
     if (!h.on || !last || !last.r.rows) { el.hidden = true; el.innerHTML = ''; const hs0 = $('heatSim'); if (hs0) hs0.hidden = true; return; }
     el.hidden = false;
     const hs = Heating.simulate(last.r.rows, h, outTemp), fe = Heating.finance(last.e, last.fin, hs, h), ef = last.fin, off = c.mode === 'off';
+    const cxp = Heating.capex(h);
     last.heat = { hs, fe, id: ++hid }; const hsEl = $('heatSim'); if (hsEl) hsEl.hidden = false; pk = '';
     const pb = x => x.payback === null ? 'powyżej horyzontu' : x.payback === 0 ? 'od razu' : dec(x.payback) + ' lat';
     const bothAnnual = fe.annual, elAnnual = ef.annual;
@@ -61,7 +69,7 @@ const HeatUI = (() => {
       ${warns.map(w => `<div class="alert warn">${esc(w)}</div>`).join('')}
       <table class="heat-cmp"><thead><tr><th></th><th>Sam prąd</th><th>Prąd + ogrzewanie</th></tr></thead><tbody>
         <tr><td>Oszczędność roczna (rok 1)</td><td>${money(elAnnual)}</td><td class="hi">${money(bothAnnual)}</td></tr>
-        <tr><td>Nakład</td><td>${money(ef.invest)}</td><td>${money(fe.invest)}</td></tr>
+        <tr><td>Nakład</td><td>${money(ef.invest)}</td><td>${money(fe.invest)}<br><small class="fh">w tym ogrzewanie ${money(cxp.total)}: bufor ${money(cxp.buf)}, sprzęt ${money(cxp.equip)}, montaż ${money(cxp.install)}</small></td></tr>
         <tr><td>Zwrot</td><td>${ef.valid ? pb(ef) : 'niedostępny'}</td><td class="hi">${pb(fe)}</td></tr>
         <tr><td>Zysk netto w horyzoncie (${c.horizon} lat, zdyskontowany)</td><td>${money(ef.npv)}</td><td class="hi">${money(fe.npv)}</td></tr></tbody></table>
       <div class="heat-kpis">
@@ -138,17 +146,24 @@ const HeatUI = (() => {
     b.className = 'hs-boiler' + (di.noFire ? ' off' : '');
   }
 
+  /* zwrot z uwzględnieniem ogrzewania — do oceny zestawu (kafelki wyniku i panel boczny) */
+  function summary() {
+    if (!c.heat || !c.heat.on || !last || !last.heat || !last.fin.valid) return null;
+    const { hs, fe } = last.heat; return { pb: fe.payback, annual: fe.annual, npv: fe.npv, invest: fe.invest, heatNet: hs.net };
+  }
   function init() {
     document.addEventListener('input', e => {
       const t = e.target, k = t.dataset && t.dataset.h; if (!k || !c.heat) return;
-      if (t.type === 'number') { if (t.value === '' || !Number.isFinite(t.valueAsNumber)) return; const [a, b] = RANGE[k] || [0, 1e9]; c.heat[k] = Math.max(a, Math.min(b, t.valueAsNumber)); if (k === 'persons') c.heat[k] = Math.round(c.heat[k]); if (['bufL', 'massK', 'overheat'].includes(k)) { const cp = $('heatCap'); if (cp) cp.textContent = capNote(c.heat); } schedule(); }
+      if (t.type === 'number') { if (k === 'bufCost' && t.value === '') { c.heat.bufCost = null; const cn0 = $('heatCapex'); if (cn0) cn0.textContent = capexNote(Heating.capex(c.heat)); schedule(); return; } if (t.value === '' || !Number.isFinite(t.valueAsNumber)) return; const [a, b] = RANGE[k] || [0, 1e9]; c.heat[k] = Math.max(a, Math.min(b, t.valueAsNumber)); if (k === 'persons') c.heat[k] = Math.round(c.heat[k]); if (['bufL', 'massK', 'overheat'].includes(k)) { const cp = $('heatCap'); if (cp) cp.textContent = capNote(c.heat); }
+      { const cn = $('heatCapex'); if (cn) cn.textContent = capexNote(Heating.capex(c.heat)); } schedule(); }
     });
     document.addEventListener('change', e => {
       const t = e.target;
       if (t.id === 'heatOn') { c.heat.on = t.checked; renderInputs(); schedule(); }
+      else if (t.id === 'heatHasBuf') { c.heat.hasBuf = t.checked; renderInputs(); schedule(); }
       else if (t.id === 'heatMats') { c.heat.mats = t.checked; renderInputs(); schedule(); }
       else if (t.id === 'heatSummer') { c.heat.summerBurn = t.checked; schedule(); }
-      else if (t.dataset && t.dataset.h && t.type === 'number') t.value = c.heat[t.dataset.h];
+      else if (t.dataset && t.dataset.h && t.type === 'number') t.value = c.heat[t.dataset.h] === null ? '' : c.heat[t.dataset.h];
     });
     document.addEventListener('click', e => {
       const b = e.target.closest('[data-hs]'); if (!b) return;
@@ -158,5 +173,5 @@ const HeatUI = (() => {
     const _ra = renderAll; renderAll = function () { renderResult(); _ra.apply(this, arguments); };
     renderInputs(); requestAnimationFrame(tick);
   }
-  return { init, renderInputs, renderResult, sceneState, dayHeat };
+  return { init, renderInputs, renderResult, sceneState, dayHeat, summary };
 })();
