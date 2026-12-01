@@ -51,6 +51,9 @@ check('bufor z wodą ładuje się przez cały rok (też latem, bez dni grzewczyc
 check('maty mają pierwszeństwo: zimą w godzinach z nadwyżką najpierw maty',(()=>{const x=sim({mats:true});for(let i=0;i<rows.length;i++){if(x.hourly.eM[i]>0&&x.hourly.eS[i]-x.hourly.eM[i]>1e-4&&x.hourly.bld[i]<x.matsCap-1e-3)return false}return true})());
 check('koszt bufora: szacunek 600 + 3 zł/l; własny nadpisuje; „mam bufor” = 0',Heating.capex(HC({bufL:1000})).buf===3600&&Heating.capex(HC({bufL:1000,bufCost:2500})).buf===2500&&Heating.capex(HC({hasBuf:true})).buf===0);
 check('nakład ogrzewania = bufor + sprzęt + montaż i wchodzi do nakładu łącznego',(()=>{const h2=HC({bufL:1000,newCost:2000,installCost:1500});const cx=Heating.capex(h2);return cx.total===3600+2000+1500&&Heating.finance(e,fin,a,h2).invest===fin.invest+cx.total})());
+check('bez bufora (useBuf:false): pojemność 0, koszt bufora 0, maty nadal działają',(()=>{const r=sim({useBuf:false,mats:true});return r.bufCap===0&&Heating.capex(HC({useBuf:false})).buf===0&&r.matsCap>0&&r.elec>0})());
+check('bez bufora oszczędność nie większa niż z buforem; same maty dają więcej niż nic',(()=>{const a=sim({useBuf:true,mats:true}).fuelSaving,b=sim({useBuf:false,mats:true}).fuelSaving,c0=sim({useBuf:false,mats:false}).fuelSaving;return a>=b&&b>=c0})());
+check('clean: useBuf domyślnie true, false zachowane',Heating.clean({}).useBuf===true&&Heating.clean({useBuf:false}).useBuf===false);
 check('clean: bufCost null gdy brak, installCost przycięty',Heating.clean({}).bufCost===null&&Heating.clean({installCost:-5}).installCost===0&&Heating.clean({bufCost:123}).bufCost===123);
 test;
 `);for(const [n,p] of result){console.log((p?'PASS ':'FAIL ')+n);assert.ok(p,n)}console.log(result.length+' testów OK');

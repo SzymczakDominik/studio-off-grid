@@ -41,3 +41,6 @@
 .hs-r.on b{color:#c8402f}
 .hs-line{width:100%;height:54px;margin-top:6px;background:var(--bg-2);border-radius:8px}
 .sc-tag.hide{display:none}
+
+/* tryb „same maty” (bez bufora): etykieta pod domem */
+.sc-tag.mo{left:71.5%!important;top:77%!important}

@@ -97,7 +97,7 @@ const Sim = (() => {
     const l = { h: v.row.h, d: v.row.d };
     const act = (c.devices || []).map(d => ({ n: d.name.replace(/\s*\(.*?\)/, ''), w: deviceLoad(d, l, c.tMin) * (c.loadScale || 1) * 1000 })).filter(x => x.w > 20).sort((a, b) => b.w - a.w)[0];
     tag('house', 'Dom', kw(v.house) + ' kW', dark ? 'brak prądu' : act ? `${act.n.length > 20 ? act.n.slice(0, 19) + '…' : act.n} · ${fmtW(act.w)}` : '', dark ? 'bad' : '');
-    tag('heat', heatSt0 ? (heatSt0.mats ? 'Dom (maty)' : 'Bufor ciepła') : '', heatSt0 ? Math.round(heatSt0.pct) + '%' : '', heatSt0 ? (heatSt0.flow > .05 ? `+${kw(heatSt0.flow)} kW z nadwyżki` : heatSt0.pct >= 98 ? 'pełny, nic nie pobiera' : `${kw(heatSt0.lvl)} / ${kw(heatSt0.cap)} kWh`) : '', heatSt0 ? '' : 'hide');
+    tag('heat', heatSt0 ? (heatSt0.mats ? 'Dom (maty)' : 'Bufor ciepła') : '', heatSt0 ? Math.round(heatSt0.pct) + '%' : '', heatSt0 ? (heatSt0.flow > .05 ? `+${kw(heatSt0.flow)} kW z nadwyżki` : heatSt0.pct >= 98 ? 'pełny, nic nie pobiera' : `${kw(heatSt0.lvl)} / ${kw(heatSt0.cap)} kWh`) : '', heatSt0 ? (heatSt0.mats ? 'mo' : '') : 'hide');
     tag('grid', off ? 'Sieć · odłączona' : 'Sieć', off ? '—' : kw(v.grid) + ' kW', !off && v.grid > .05 ? `płacisz ${(v.grid * price).toFixed(2).replace('.', ',')} zł/h` : '', off ? 'dim' : '');
     /* scena */
     if (visible || !refs.painted) {

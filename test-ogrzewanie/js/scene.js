@@ -21,6 +21,7 @@ const Scene = (() => {
     pv: ['#f2a516', [[178, 183], [228, 187], [252, 162], [300, 162]]],
     house: ['#12b5c6', [[377, 158], [430, 156], [470, 204], [520, 204]]],
     heat: ['#e0584a', [[372, 196], [455, 226], [610, 270], [696, 248]]],
+    heatMats: ['#e0584a', [[372, 196], [420, 236], [490, 246], [548, 228]]],
     grid: ['#7c83f0', [[228, 298], [262, 298], [266, 204], [312, 192]]],
     battery: ['#35b86a', [[350, 203], [350, 222], [349, 236], [349, 256]]]
   };
@@ -197,6 +198,13 @@ const Scene = (() => {
     if (flow > .02) glow(g, x + 22, y - 40, 44, 'rgba(240,120,70,' + (.12 + .2 * smooth(0, 1.5, flow)) + ')');
     g.restore();
   }
+  /* maty grzewcze bez bufora: czerwona poświata pod domem, jasność = ile ciepła zgromadziły mury */
+  function matsGlow(g, pct, flow) {
+    const a = .12 + .5 * clamp(pct / 100, 0, 1) + (flow > .02 ? .12 : 0), [hx, hy] = POS.house;
+    g.save(); shape(g, hx + 66, hy + 8, 88, 15, 'rgba(240,110,70,' + a.toFixed(2) + ')');
+    for (let i = 0; i < 6; i++) line(g, [[hx + 18 + i * 20, hy + 7], [hx + 26 + i * 20, hy + 11], [hx + 34 + i * 20, hy + 7]], 'rgba(224,88,74,' + (.35 + .4 * clamp(pct / 100, 0, 1)).toFixed(2) + ')', 1.4);
+    g.restore();
+  }
   function pylon(g, x, y, off) {
     const p = projector(x, y), steel = off ? T([130, 144, 168], [172, 188, 192]) : T([176, 190, 220], [100, 128, 140]);
     const corner = (i, w, z) => [25 + (i % 2 ? 1 : -1) * w, 16 + (i > 1 ? 1 : -1) * w * .61, z];
@@ -264,7 +272,7 @@ const Scene = (() => {
     S = s; if (!canvas || !back.width) return;
     const k = sky(s.hour, s.sr, s.ss); light = k.light;
     paths = [{ id: 'pv', amount: s.pv }, { id: 'house', amount: s.toHouse }, { id: 'grid', amount: s.grid }, { id: 'battery', amount: Math.abs(s.net), reverse: s.net < 0 }];
-    if (s.heat) paths.push({ id: 'heat', amount: s.heat.flow });
+    if (s.heat) paths.push({ id: s.heat.mats ? 'heatMats' : 'heat', amount: s.heat.flow });
     bx.setTransform(back.width / W, 0, 0, back.height / HT, 0, 0);
     landscape(bx, k, s);
     panels(bx, ...POS.pv, smooth(0, Math.max(.12, s.kwp * .55), s.pv));
@@ -272,7 +280,8 @@ const Scene = (() => {
     house(bx, ...POS.house, s.lit * (1 - smooth(.56, .95, light)));
     pylon(bx, ...POS.grid, s.off);
     battery(bx, ...POS.battery, s.soc, s.hasBat);
-    if (s.heat) heatTank(bx, ...POS.heat, s.heat.pct, s.heat.flow, s.heat.mats);
+    if (s.heat && !s.heat.mats) heatTank(bx, ...POS.heat, s.heat.pct, s.heat.flow, false);
+    if (s.heat && s.heat.mats) matsGlow(bx, s.heat.pct, s.heat.flow);
     curves(bx);
     return k;
   }
