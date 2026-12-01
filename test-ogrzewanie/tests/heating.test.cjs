@@ -9,7 +9,7 @@ const HC=(o={})=>Heating.clean({...Heating.defaults(),on:true,...o});
 const sim=(o,rr=rows)=>Heating.simulate(rr,HC(o),outTemp);
 const a=sim({});
 check('clean: wartości spoza zakresu przycinane',Heating.clean({coalT:1e9,eta:10,el:'x',persons:99.4}).coalT===100&&Heating.clean({eta:10}).eta===50&&Heating.clean({el:'x'}).el==='heater'&&Heating.clean({persons:99.4}).persons===12);
-check('clean: brak obiektu = domyślne, wyłączone',Heating.clean(undefined).on===false&&Heating.clean(null).coalT===5);
+check('clean: brak obiektu = domyślne (w wersji testowej włączone)',Heating.clean(undefined).on===true&&Heating.clean(null).coalT===5);
 check('zużyty prąd ≤ nadwyżka z paneli',a.elec<=sumSpill+1e-6&&a.elec>0);
 check('grzałka COP 1: dostarczone ciepło ≤ zużyty prąd',a.delivered<=a.elec+1e-6);
 check('COP pompy: 2 przy -10, 3 przy 0, ≤4,5',Math.abs(Heating.cop('hp',-10)-2)<1e-9&&Math.abs(Heating.cop('hp',0)-3)<1e-9&&Heating.cop('hp',40)<=4.5&&Heating.cop('heater',-10)===1);
