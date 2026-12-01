@@ -107,6 +107,11 @@ const HeatUI = (() => {
     const HR = hs.hourly, i = Math.min(rows.length - 1, Math.floor(P)), fr = P - i, g = di.i0 + i, prev = g > 0 ? HR.buf[g - 1] : 0, lvl = prev + (HR.buf[g] - prev) * fr;
     return { pct: Math.min(100, 100 * lvl / hs.bufCap), lvl, cap: hs.bufCap, flow: HR.eC[g] + HR.eS[g], mats: hs.mats };
   }
+  function dayHeat(rows) {
+    if (!c.heat || !c.heat.on || !last || !last.heat || !rows || !rows.length) return 0;
+    const hs = last.heat.hs, di = hs.dayMap[rows[0].d]; if (!di) return 0;
+    let t = 0; for (let k = 0; k < rows.length; k++) t += hs.hourly.eC[di.i0 + k] + hs.hourly.eS[di.i0 + k]; return t;
+  }
   function tick() {
     requestAnimationFrame(tick);
     const el = $('heatSim'); if (!el || el.hidden || !last || !last.heat || typeof Sim === 'undefined') return;
@@ -153,5 +158,5 @@ const HeatUI = (() => {
     const _ra = renderAll; renderAll = function () { renderResult(); _ra.apply(this, arguments); };
     renderInputs(); requestAnimationFrame(tick);
   }
-  return { init, renderInputs, renderResult, sceneState };
+  return { init, renderInputs, renderResult, sceneState, dayHeat };
 })();
